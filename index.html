@@ -277,7 +277,7 @@
       <div class="section-title">Durum ve Hava Kalitesi</div>
       <div class="status-row">
         <div id="deviceStatus">Durum: Beklemede</div>
-        <div id="aqBadge" class="aq-badge" style="background:#16a34a;">ÇOK İYİ</div>
+        <div id="aqBadge" class="aq-badge" style="background:#15803d;">ÇOK İYİ</div>
       </div>
     </div>
 
@@ -374,7 +374,6 @@
       } catch (err) {
         state.connected = false;
         render();
-        alert("Bağlantı kurulamadı: " + (err && err.message ? err.message : "Cihaz seçilmedi veya zaman aşımı oluştu."));
       }
     }
 
@@ -384,19 +383,31 @@
       render();
     }
 
-    async function sendCmd(cmd) {
+    async function writeBlePayload(text) {
       if (!uartCharacteristic || !state.connected) return;
+      const encoder = new TextEncoder();
+      const data = encoder.encode(text);
+      const props = uartCharacteristic.properties || {};
+
       try {
-        const encoder = new TextEncoder();
-        const payload = encoder.encode(cmd + "\n");
-        if (typeof uartCharacteristic.writeValueWithoutResponse === "function") {
-          await uartCharacteristic.writeValueWithoutResponse(payload);
-        } else {
-          await uartCharacteristic.writeValue(payload);
+        if (props.writeWithoutResponse && typeof uartCharacteristic.writeValueWithoutResponse === "function") {
+          await uartCharacteristic.writeValueWithoutResponse(data);
+        } else if (typeof uartCharacteristic.writeValue === "function") {
+          await uartCharacteristic.writeValue(data);
+        } else if (typeof uartCharacteristic.writeValueWithoutResponse === "function") {
+          await uartCharacteristic.writeValueWithoutResponse(data);
         }
       } catch (err) {
-        // Yazma hatası durumunda bağlantıyı kilitlemeden devam et
+        try {
+          if (typeof uartCharacteristic.writeValue === "function") {
+            await uartCharacteristic.writeValue(data);
+          }
+        } catch (_) {}
       }
+    }
+
+    async function sendCmd(cmd) {
+      await writeBlePayload(cmd + "\n");
     }
 
     function onBleNotify(event) {
