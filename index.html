@@ -423,9 +423,9 @@
 
     function getGradientColor(ratio) {
       const clamped = Math.max(0, Math.min(1, ratio));
-      const start = { r: 22, g: 163, b: 74 };   // #16a34a (Yeşil)
-      const mid   = { r: 234, g: 179, b: 8 };   // #eab308 (Sarı)
-      const end   = { r: 220, g: 38, b: 38 };   // #dc2626 (Kırmızı)
+      const start = { r: 22, g: 163, b: 74 };
+      const mid   = { r: 234, g: 179, b: 8 };
+      const end   = { r: 220, g: 38, b: 38 };
 
       let r, g, b;
       if (clamped < 0.5) {
@@ -450,6 +450,11 @@
       else if (pm <= 50) state.aqIndex = 2;
       else if (pm <= 100) state.aqIndex = 3;
       else state.aqIndex = 4;
+    }
+
+    function parseBoolFlag(raw) {
+      const v = String(raw || "").trim().toUpperCase();
+      return v === "1" || v === "ON" || v === "TRUE" || v === "OPEN" || v === "ACTIVE" || v === "VAR" || v === "OK";
     }
 
     async function toggleConnect() {
@@ -506,22 +511,32 @@
     }
 
     function parseTelemetry(line) {
-      if (!line.includes(";")) return;
-      const parts = line.split(";");
+      if (!line.includes(":") && !line.includes("=")) return;
+      const normalizedLine = line.replace(/=/g, ":");
+      const tokens = normalizedLine.split(/[;,|]/);
       const data = {};
-      for (const p of parts) {
-        const idx = p.indexOf(":");
+
+      for (const rawToken of tokens) {
+        const token = rawToken.trim();
+        if (!token) continue;
+        const idx = token.indexOf(":");
         if (idx > 0) {
-          data[p.slice(0, idx).trim().toUpperCase()] = p.slice(idx + 1).trim();
+          const key = token.slice(0, idx).trim().toUpperCase();
+          const val = token.slice(idx + 1).trim();
+          data[key] = val;
         }
       }
 
-      if (data.SYS) {
-        state.systemOn = data.SYS.toUpperCase() === "ON" || data.SYS === "1";
+      if (Object.keys(data).length === 0) return;
+
+      if (data.SYS !== undefined || data.SYSTEM !== undefined) {
+        const rawSys = data.SYS ?? data.SYSTEM;
+        state.systemOn = parseBoolFlag(rawSys);
       }
 
-      if (data.MOD) {
-        state.autoMode = data.MOD.toUpperCase() === "AUTO" || data.MOD.toUpperCase() === "A";
+      if (data.MOD !== undefined || data.MODE !== undefined) {
+        const rawMod = String(data.MOD ?? data.MODE).trim().toUpperCase();
+        state.autoMode = rawMod === "AUTO" || rawMod === "A" || rawMod === "1";
       }
 
       if (data.PM25 !== undefined) {
@@ -533,38 +548,55 @@
         }
       }
 
-      if (data.SET !== undefined) {
-        const num = parseInt(data.SET, 10);
+      if (data.SET !== undefined || data.NEMSET !== undefined || data.HUMSET !== undefined) {
+        const rawSet = data.SET ?? data.NEMSET ?? data.HUMSET;
+        const num = parseInt(rawSet, 10);
         if (!Number.isNaN(num)) {
           state.nemSet = Math.max(45, Math.min(65, num));
         }
       }
 
-      if (data.TEMP !== undefined || data.ISI !== undefined || data.T !== undefined) {
-        const rawT = data.TEMP ?? data.ISI ?? data.T;
-        const parsedT = parseFloat(rawT);
+      const rawTemp = data.TEMP ?? data.ISI ?? data.T ?? data.SICAKLIK ?? data.EVISI;
+      if (rawTemp !== undefined) {
+        const parsedT = parseFloat(String(rawTemp).replace(",", "."));
         if (!Number.isNaN(parsedT)) state.temp = parsedT;
       }
 
-      if (data.HUM !== undefined || data.NEM !== undefined || data.H !== undefined) {
-        const rawH = data.HUM ?? data.NEM ?? data.H;
-        const parsedH = parseFloat(rawH);
+      const rawHum = data.HUM ?? data.NEM ?? data.H ?? data.EVNEM ?? data.ROOMHUM;
+      if (rawHum !== undefined) {
+        const parsedH = parseFloat(String(rawHum).replace(",", "."));
         if (!Number.isNaN(parsedH)) state.roomHum = parsedH;
       }
 
-      if (data.WATER !== undefined || data.SU !== undefined) {
-        const rawW = (data.WATER ?? data.SU).toUpperCase();
-        state.waterOk = rawW === "1" || rawW === "VAR" || rawW === "OK" || rawW === "TRUE";
+      const rawWater = data.WATER ?? data.SU;
+      if (rawWater !== undefined) {
+        const wUpper = String(rawWater).trim().toUpperCase();
+        if (wUpper === "0" || wUpper === "YOK" || wUpper === "EMPTY" || wUpper === "LOW" || wUpper === "FALSE") {
+          state.waterOk = false;
+        } else {
+          state.waterOk = parseBoolFlag(wUpper);
+        }
       }
 
-      if (data.PUMP !== undefined || data.P !== undefined) {
-        const rawP = (data.PUMP ?? data.P).toUpperCase();
-        const pumpFromDevice = rawP === "1" || rawP === "ON" || rawP === "TRUE";
+      const rawPump = data.PUMP ?? data.P ?? data.NEMAKTIF ?? data.HUMIDIFIER;
+      if (rawPump !== undefined) {
+        const pumpFromDevice = parseBoolFlag(rawPump);
         state.pumpDesiredOn = pumpFromDevice;
+        state.pumpRelayActive = pumpFromDevice && state.waterOk && state.systemOn;
+        if (pumpFromDevice) {
+          state.hysteresisPaused = false;
+        }
       }
 
-      if (data.FILT !== undefined) {
-        const f = Math.max(0, Math.min(100, parseInt(data.FILT, 10) || 0));
+      if (data.FAN !== undefined || data.F !== undefined) {
+        const fanNum = parseInt(data.FAN ?? data.F, 10);
+        if (fanNum >= 1 && fanNum <= 5) {
+          state.fan = fanNum;
+        }
+      }
+
+      if (data.FILT !== undefined || data.FILTER !== undefined) {
+        const f = Math.max(0, Math.min(100, parseInt(data.FILT ?? data.FILTER, 10) || 0));
         state.filterLife = f;
         state.filterWarn = f === 0 || data.FILT_WARN === "1";
       }
@@ -607,7 +639,9 @@
         }
       } else if (!state.waterOk && state.pumpRelayActive) {
         state.pumpRelayActive = false;
-        sendCmd("P:0");
+        if (!fromTelemetry) {
+          sendCmd("P:0");
+        }
       }
     }
 
@@ -704,8 +738,9 @@
       modeBtn.className = state.autoMode ? "state-green" : "state-red";
 
       const pumpBtn = document.getElementById("pumpToggleBtn");
-      pumpBtn.textContent = state.pumpRelayActive ? "NEM AÇIK" : "NEM KAPALI";
-      pumpBtn.className = state.pumpRelayActive ? "state-green" : "state-red";
+      const showPumpAsOn = state.pumpRelayActive || (state.connected && state.waterOk && state.pumpDesiredOn && !state.hysteresisPaused);
+      pumpBtn.textContent = showPumpAsOn ? "NEM AÇIK" : "NEM KAPALI";
+      pumpBtn.className = showPumpAsOn ? "state-green" : "state-red";
 
       const waterBox = document.getElementById("waterBox");
       waterBox.textContent = state.waterOk ? "SU VAR" : "SU YOK";
