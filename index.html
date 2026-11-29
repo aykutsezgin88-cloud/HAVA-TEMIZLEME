@@ -2,22 +2,22 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SEZGİN NEM HAVA TEMİZLEME</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEZGİN HAVA TEMİZLEME NEMLENDİRME</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --card: #131a26;
-      --card-2: #192232;
-      --border: #253247;
-      --text: #f3f6fb;
-      --muted: #94a3b8;
+      --bg: #0b0f14;
+      --card: #131a22;
+      --card-2: #19222d;
+      --border: #253242;
+      --text: #eef3f8;
+      --muted: #8fa1b5;
       --green: #16a34a;
-      --green-bg: rgba(22, 163, 74, 0.18);
+      --green-soft: rgba(22, 163, 74, 0.16);
       --red: #dc2626;
-      --red-bg: rgba(220, 38, 38, 0.18);
+      --red-soft: rgba(220, 38, 38, 0.16);
       --blue: #2563eb;
-      --blue-bg: rgba(37, 99, 235, 0.22);
+      --amber: #d97706;
     }
 
     * {
@@ -27,18 +27,65 @@
 
     body {
       margin: 0;
-      padding: 14px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 16px;
       background: var(--bg);
       color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     .app {
-      max-width: 520px;
+      max-width: 480px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      margin: 0 0 10px 0;
+      line-height: 1.3;
+    }
+
+    .top-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .badge.ok {
+      color: #4ade80;
+      background: var(--green-soft);
+      border-color: rgba(74, 222, 128, 0.35);
+    }
+
+    .badge.warn {
+      color: #f87171;
+      background: var(--red-soft);
+      border-color: rgba(248, 113, 113, 0.35);
     }
 
     .card {
@@ -48,33 +95,13 @@
       padding: 14px;
     }
 
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .title {
-      font-size: 15px;
-      font-weight: 800;
-      line-height: 1.25;
-    }
-
-    .ble-btn {
-      border: 0;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 13px;
+    .card-title {
+      font-size: 12px;
       font-weight: 700;
-      color: #fff;
-      background: var(--blue);
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .ble-btn.connected {
-      background: var(--green);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin: 0 0 10px 0;
     }
 
     .grid-2 {
@@ -83,522 +110,371 @@
       gap: 10px;
     }
 
-    .toggle-btn {
-      width: 100%;
-      border: 1px solid transparent;
-      border-radius: 14px;
-      padding: 14px 12px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      color: #fff;
-      transition: 0.2s ease;
-    }
-
-    .state-green {
-      background: var(--green-bg);
-      border-color: var(--green);
-      color: #4ade80;
-    }
-
-    .state-red {
-      background: var(--red-bg);
-      border-color: var(--red);
-      color: #f87171;
-    }
-
-    .water-box {
-      border-radius: 14px;
-      padding: 13px 14px;
-      font-size: 14px;
-      font-weight: 800;
-      text-align: center;
-      letter-spacing: 0.4px;
-      border: 1px solid transparent;
-    }
-
-    .water-ok {
-      background: var(--blue-bg);
-      border-color: var(--blue);
-      color: #60a5fa;
-    }
-
-    .water-empty {
-      background: var(--red-bg);
-      border-color: var(--red);
-      color: #f87171;
-    }
-
-    .env-box {
+    .stat-box {
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 12px;
-      text-align: center;
     }
 
-    .env-label {
+    .stat-label {
       font-size: 12px;
       color: var(--muted);
       margin-bottom: 4px;
     }
 
-    .env-val {
-      font-size: 22px;
+    .stat-val {
+      font-size: 24px;
       font-weight: 800;
     }
 
-    .section-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 8px;
-    }
-
-    .status-row {
+    .btn-row {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-    }
-
-    .aq-badge {
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 800;
-      color: #fff;
     }
 
     .fan-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 8px;
+      margin-top: 10px;
     }
 
-    .fan-btn {
+    button {
       border: 1px solid var(--border);
       background: var(--card-2);
       color: var(--text);
       border-radius: 12px;
-      padding: 12px 0;
-      font-size: 15px;
+      padding: 11px 12px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .fan-btn.active {
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
       background: var(--green);
       border-color: var(--green);
       color: #fff;
     }
 
-    .nem-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 8px;
+    button.danger {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
     }
 
-    .nem-val {
-      font-size: 20px;
-      font-weight: 800;
-      color: #38bdf8;
+    button.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
     }
 
-    input[type="range"] {
-      width: 100%;
-      accent-color: #38bdf8;
-      margin: 6px 0 10px;
+    .flex-1 {
+      flex: 1;
     }
 
-    .nem-sub {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .filter-row {
+    .nem-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      margin-bottom: 10px;
     }
 
-    .reset-btn {
-      border: 0;
-      border-radius: 12px;
-      padding: 11px 14px;
+    .nem-target {
+      font-size: 20px;
+      font-weight: 800;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 12px;
+      background: var(--card-2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin: 8px 0 10px 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 100%;
+      background: var(--green);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .progress-bar.low {
+      background: var(--red);
+    }
+
+    .warn-text {
+      color: #f87171;
       font-size: 13px;
       font-weight: 700;
-      background: var(--green);
-      color: #fff;
-      cursor: pointer;
+      margin-bottom: 10px;
+      display: none;
     }
 
-    .reset-btn:disabled {
-      background: #273244;
-      color: #64748b;
-      cursor: not-allowed;
+    .log {
+      background: #080b0f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #b7c6d8;
+      height: 110px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.45;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="card top-bar">
-      <div class="title">SEZGİN NEM HAVA TEMİZLEME</div>
-      <button id="bleBtn" class="ble-btn" onclick="toggleBle()">BAĞLAN (BT-05)</button>
-    </div>
-
-    <div class="card grid-2">
-      <button id="sysBtn" class="toggle-btn state-red" onclick="toggleSystem()">SİSTEM KAPALI</button>
-      <button id="modeBtn" class="toggle-btn state-red" onclick="toggleMode()">MANUEL</button>
-    </div>
-
-    <div class="card grid-2">
-      <button id="pumpBtn" class="toggle-btn state-red" onclick="togglePump()">NEM KAPALI</button>
-      <div id="waterBox" class="water-box water-ok">SU VAR</div>
-    </div>
-
-    <div class="card grid-2">
-      <div class="env-box">
-        <div class="env-label">EV ISI</div>
-        <div id="tempVal" class="env-val">--.- °C</div>
+    <div class="header">
+      <div class="title">SEZGİN HAVA TEMİZLEME NEMLENDİRME</div>
+      <div class="top-bar">
+        <span id="bleBadge" class="badge">BLE: Bağlı Değil</span>
+        <span id="sysBadge" class="badge">Sistem: --</span>
       </div>
-      <div class="env-box">
-        <div class="env-label">EV NEM</div>
-        <div id="humVal" class="env-val">-- %</div>
+      <div class="btn-row" style="margin-top: 12px;">
+        <button id="connectBtn" class="primary flex-1" onclick="toggleConnect()">BAĞLAN (BT-05)</button>
+        <button class="primary" onclick="sendCmd('SYS:ON')">AÇ</button>
+        <button class="danger" onclick="sendCmd('SYS:OFF')">KAPAT</button>
+        <button onclick="sendCmd('STATUS')">DURUM</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="section-title">Durum ve Hava Kalitesi</div>
-      <div class="status-row">
-        <div id="deviceStatus">Durum: Beklemede</div>
-        <div id="aqBadge" class="aq-badge" style="background:#15803d;">ÇOK İYİ</div>
+      <div class="card-title">Hava Kalitesi &amp; Fan Kademesi</div>
+      <div class="grid-2" style="margin-bottom: 10px;">
+        <div class="stat-box">
+          <div class="stat-label">PM2.5 Değeri</div>
+          <div id="pmVal" class="stat-val">--</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Çalışma Modu</div>
+          <div id="modVal" class="stat-val">--</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="autoBtn" class="flex-1" onclick="setMode('AUTO')">OTOMATİK</button>
+        <button id="manBtn" class="flex-1" onclick="setMode('MAN')">MANUEL</button>
+      </div>
+      <div class="fan-grid">
+        <button id="f1Btn" onclick="setFan(1)">F1</button>
+        <button id="f2Btn" onclick="setFan(2)">F2</button>
+        <button id="f3Btn" onclick="setFan(3)">F3</button>
+        <button id="f4Btn" onclick="setFan(4)">F4</button>
+        <button id="f5Btn" onclick="setFan(5)">F5</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="section-title">Fan Kademesi (1 - 5)</div>
-      <div class="fan-grid" id="fanGrid">
-        <button class="fan-btn" data-fan="1" onclick="setFan(1)">1</button>
-        <button class="fan-btn" data-fan="2" onclick="setFan(2)">2</button>
-        <button class="fan-btn" data-fan="3" onclick="setFan(3)">3</button>
-        <button class="fan-btn" data-fan="4" onclick="setFan(4)">4</button>
-        <button class="fan-btn" data-fan="5" onclick="setFan(5)">5</button>
+      <div class="card-title">Nem &amp; Pompa Kontrolü</div>
+      <div class="nem-row">
+        <button onclick="changeNem(-5)">-5%</button>
+        <div>
+          <div class="stat-label" style="text-align: center;">Hedef Nem</div>
+          <div id="nemSetVal" class="nem-target">65%</div>
+        </div>
+        <button onclick="changeNem(5)">+5%</button>
+      </div>
+      <div class="btn-row">
+        <button class="primary flex-1" onclick="sendCmd('P:1')">POMPA AÇ (P:1)</button>
+        <button class="flex-1" onclick="sendCmd('P:0')">POMPA KAPAT (P:0)</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="nem-header">
-        <span class="section-title" style="margin:0;">NEM SET</span>
-        <span id="nemSetLabel" class="nem-val">%50</span>
+      <div class="card-title">Filtre Ömrü (30 Günlük Sayaç)</div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:14px; color:var(--muted);">Kalan Filtre Sağlığı</span>
+        <span id="filtVal" style="font-size:20px; font-weight:800;">%100</span>
       </div>
-      <input id="nemSlider" type="range" min="45" max="65" step="1" value="50" oninput="onNemSetChange(this.value)" />
-      <div id="nemRuleInfo" class="nem-sub">Durma: %50 | Tekrar çekme: %45 altı</div>
+      <div class="progress-wrap">
+        <div id="filtBar" class="progress-bar"></div>
+      </div>
+      <div id="filtWarn" class="warn-text">Filtre ömrü %0 oldu — filtre temizlenmeli!</div>
+      <button class="flex-1" style="width:100%;" onclick="sendCmd('FILTER:RESET')">FİLTRE SIFIRLA (%100)</button>
     </div>
 
-    <div class="card filter-row">
-      <div>
-        <div class="section-title" style="margin:0 0 2px;">Filtre Ömrü</div>
-        <div id="filterLifeText" style="font-size:15px;font-weight:700;">%100</div>
-      </div>
-      <button id="filterResetBtn" class="reset-btn" onclick="resetFilter()" disabled>FİLTRE SIFIRLA</button>
+    <div class="card">
+      <div class="card-title">BLE Haberleşme Kaydı</div>
+      <div id="logBox" class="log"></div>
     </div>
   </div>
 
   <script>
-    const UART_SERVICE = "0000ffe0-0000-1000-8000-00805f9b34fb";
-    const UART_CHAR = "0000ffe1-0000-1000-8000-00805f9b34fb";
-
-    const state = {
-      connected: false,
-      systemOn: false,
-      autoMode: false,
-      pumpOn: false,
-      waterOk: true,
-      temp: null,
-      roomHum: null,
-      aqLevel: 0,
-      fan: 1,
-      nemSet: 50,
-      pumpArmedByHysteresis: true,
-      filterLife: 100
-    };
-
-    const AQ_LIST = [
-      { label: "ÇOK İYİ", color: "#15803d" },
-      { label: "İYİ", color: "#65a30d" },
-      { label: "NORMAL", color: "#d97706" },
-      { label: "KÖTÜ", color: "#ea580c" },
-      { label: "ÇOK KÖTÜ", color: "#dc2626" }
-    ];
+    // Standart UART BLE UUID'leri (BT-05 / HM-10 / HC-08 uyumlu)
+    const UART_SERVICE_UUID = "0000ffe0-0000-1000-8000-00805f9b34fb";
+    const UART_CHAR_UUID    = "0000ffe1-0000-1000-8000-00805f9b34fb";
 
     let bleDevice = null;
-    let uartCharacteristic = null;
+    let uartChar = null;
     let rxBuffer = "";
+    let currentNemSet = 65;
 
-    async function toggleBle() {
-      if (state.connected) {
-        if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
-          bleDevice.gatt.disconnect();
-        }
+    function log(msg) {
+      const box = document.getElementById("logBox");
+      const saat = new Date().toLocaleTimeString("tr-TR", { hour12: false });
+      box.textContent += `[${saat}] ${msg}\n`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function toggleConnect() {
+      if (bleDevice && bleDevice.gatt.connected) {
+        bleDevice.gatt.disconnect();
         return;
       }
 
-      if (!navigator.bluetooth || !navigator.bluetooth.requestDevice) {
-        alert("Web Bluetooth desteklenmiyor. iPhone'da Bluefy üzerinden açın.");
+      if (!navigator.bluetooth) {
+        log("Tarayıcı Web Bluetooth desteklemiyor. Bluefy içinde açın.");
         return;
       }
 
       try {
+        log("BLE cihazlar taranıyor...");
         bleDevice = await navigator.bluetooth.requestDevice({
           acceptAllDevices: true,
-          optionalServices: [UART_SERVICE]
+          optionalServices: [UART_SERVICE_UUID]
         });
+
         bleDevice.addEventListener("gattserverdisconnected", onDisconnected);
-
         const server = await bleDevice.gatt.connect();
-        const service = await server.getPrimaryService(UART_SERVICE);
-        uartCharacteristic = await service.getCharacteristic(UART_CHAR);
+        const service = await server.getPrimaryService(UART_SERVICE_UUID);
+        uartChar = await service.getCharacteristic(UART_CHAR_UUID);
 
-        await uartCharacteristic.startNotifications();
-        uartCharacteristic.addEventListener("characteristicvaluechanged", onBleNotify);
+        await uartChar.startNotifications();
+        uartChar.addEventListener("characteristicvaluechanged", onNotify);
 
-        state.connected = true;
-        render();
+        const badge = document.getElementById("bleBadge");
+        badge.textContent = `BLE: ${bleDevice.name || "BT-05"}`;
+        badge.className = "badge ok";
+        document.getElementById("connectBtn").textContent = "BAĞLANTIYI KES";
+
+        log(`Bağlandı: ${bleDevice.name || "BT-05"}`);
         await sendCmd("STATUS");
       } catch (err) {
-        state.connected = false;
-        render();
+        log(`Bağlantı hatası: ${err.message || err}`);
       }
     }
 
     function onDisconnected() {
-      state.connected = false;
-      uartCharacteristic = null;
-      render();
+      const badge = document.getElementById("bleBadge");
+      badge.textContent = "BLE: Bağlı Değil";
+      badge.className = "badge warn";
+      document.getElementById("connectBtn").textContent = "BAĞLAN (BT-05)";
+      uartChar = null;
+      log("BLE bağlantısı kesildi.");
     }
 
-    async function writeBlePayload(text) {
-      if (!uartCharacteristic || !state.connected) return;
-      const encoder = new TextEncoder();
-      const data = encoder.encode(text);
-      const props = uartCharacteristic.properties || {};
+    function onNotify(event) {
+      const text = new TextDecoder().decode(event.target.value);
+      rxBuffer += text;
+      const lines = rxBuffer.split(/\r?\n/);
+      rxBuffer = lines.pop() || "";
 
-      try {
-        if (props.writeWithoutResponse && typeof uartCharacteristic.writeValueWithoutResponse === "function") {
-          await uartCharacteristic.writeValueWithoutResponse(data);
-        } else if (typeof uartCharacteristic.writeValue === "function") {
-          await uartCharacteristic.writeValue(data);
-        } else if (typeof uartCharacteristic.writeValueWithoutResponse === "function") {
-          await uartCharacteristic.writeValueWithoutResponse(data);
+      for (const line of lines) {
+        const clean = line.trim();
+        if (!clean) continue;
+        log(`Gelen: ${clean}`);
+        parseTelemetry(clean);
+      }
+    }
+
+    function parseTelemetry(line) {
+      // Beklenen format: SYS:ON;MOD:AUTO;PM25:4;SET:65;FILT:100;FILT_WARN:0
+      if (!line.includes(";")) return;
+      const parts = line.split(";");
+      const data = {};
+      for (const p of parts) {
+        const idx = p.indexOf(":");
+        if (idx > 0) {
+          data[p.slice(0, idx).trim().toUpperCase()] = p.slice(idx + 1).trim();
         }
-      } catch (err) {
-        try {
-          if (typeof uartCharacteristic.writeValue === "function") {
-            await uartCharacteristic.writeValue(data);
-          }
-        } catch (_) {}
+      }
+
+      if (data.SYS) {
+        const sysBadge = document.getElementById("sysBadge");
+        const isOn = data.SYS.toUpperCase() === "ON";
+        sysBadge.textContent = `Sistem: ${isOn ? "AÇIK" : "KAPALI"}`;
+        sysBadge.className = isOn ? "badge ok" : "badge warn";
+      }
+
+      if (data.MOD) {
+        const isAuto = data.MOD.toUpperCase() === "AUTO";
+        document.getElementById("modVal").textContent = isAuto ? "OTOMATİK" : "MANUEL";
+        document.getElementById("autoBtn").classList.toggle("active", isAuto);
+        document.getElementById("manBtn").classList.toggle("active", !isAuto);
+      }
+
+      if (data.PM25 !== undefined) {
+        document.getElementById("pmVal").textContent = `${data.PM25} µg/m³`;
+      }
+
+      if (data.SET !== undefined) {
+        const num = parseInt(data.SET, 10);
+        if (!Number.isNaN(num)) {
+          currentNemSet = num;
+          document.getElementById("nemSetVal").textContent = `${num}%`;
+        }
+      }
+
+      if (data.FILT !== undefined) {
+        const f = Math.max(0, Math.min(100, parseInt(data.FILT, 10) || 0));
+        document.getElementById("filtVal").textContent = `%${f}`;
+        const bar = document.getElementById("filtBar");
+        bar.style.width = `${f}%`;
+        bar.classList.toggle("low", f === 0 || data.FILT_WARN === "1");
+        document.getElementById("filtWarn").style.display =
+          (f === 0 || data.FILT_WARN === "1") ? "block" : "none";
       }
     }
 
     async function sendCmd(cmd) {
-      await writeBlePayload(cmd + "\n");
-    }
-
-    function onBleNotify(event) {
-      const decoder = new TextDecoder();
-      rxBuffer += decoder.decode(event.target.value, { stream: true });
-      const lines = rxBuffer.split(/\r?\n/);
-      rxBuffer = lines.pop() || "";
-      lines.forEach((line) => parseTelemetry(line.trim()));
-    }
-
-    function parseTelemetry(line) {
-      if (!line) return;
-      const parts = line.split(",");
-      for (const part of parts) {
-        const [rawKey, rawVal] = part.split(":");
-        if (!rawKey || rawVal === undefined) continue;
-        const key = rawKey.trim().toUpperCase();
-        const val = rawVal.trim();
-
-        if (key === "SYS") state.systemOn = val === "1" || val.toUpperCase() === "ON";
-        else if (key === "MODE") state.autoMode = val.toUpperCase() === "A" || val.toUpperCase() === "AUTO";
-        else if (key === "PUMP") state.pumpOn = val === "1" || val.toUpperCase() === "ON";
-        else if (key === "WATER") state.waterOk = val === "1" || val.toUpperCase() === "OK";
-        else if (key === "T") state.temp = parseFloat(val);
-        else if (key === "H") {
-          const h = parseFloat(val);
-          if (!Number.isNaN(h)) {
-            state.roomHum = h;
-            evaluateHumidityHysteresis();
-          }
-        } else if (key === "AQ") {
-          const n = parseInt(val, 10);
-          if (!Number.isNaN(n)) state.aqLevel = Math.max(0, Math.min(4, n));
-        } else if (key === "FAN") {
-          const f = parseInt(val, 10);
-          if (f >= 1 && f <= 5) state.fan = f;
-        } else if (key === "SET") {
-          const s = parseInt(val, 10);
-          if (s >= 45 && s <= 65) {
-            state.nemSet = s;
-            evaluateHumidityHysteresis();
-          }
-        } else if (key === "FLT") {
-          const flt = parseFloat(val);
-          if (!Number.isNaN(flt)) state.filterLife = Math.max(0, Math.min(100, flt));
-        }
-      }
-      render();
-    }
-
-    function evaluateHumidityHysteresis() {
-      if (state.roomHum === null || Number.isNaN(state.roomHum)) return;
-      const lowThreshold = state.nemSet - 5;
-
-      if (state.roomHum >= state.nemSet) {
-        state.pumpArmedByHysteresis = false;
-        if (state.pumpOn) {
-          state.pumpOn = false;
-          sendCmd("PUMP:0");
-        }
-      } else if (state.roomHum < lowThreshold) {
-        state.pumpArmedByHysteresis = true;
-        if (state.systemOn && state.waterOk && !state.pumpOn) {
-          state.pumpOn = true;
-          sendCmd("PUMP:1");
-        }
-      }
-    }
-
-    function applyPumpRelayLogic(desiredPumpOn) {
-      if (!state.waterOk) {
-        state.pumpOn = false;
-        sendCmd("PUMP:0");
-        render();
+      if (!uartChar) {
+        log(`Uyarı: Bağlı değil (${cmd} gönderilemedi)`);
         return;
       }
-
-      if (desiredPumpOn) {
-        if (state.roomHum !== null && state.roomHum >= state.nemSet) {
-          state.pumpOn = false;
-          sendCmd("PUMP:0");
-        } else {
-          state.pumpOn = true;
-          sendCmd("PUMP:1");
-        }
-      } else {
-        state.pumpOn = false;
-        sendCmd("PUMP:0");
+      try {
+        const payload = new TextEncoder().encode(cmd + "\n");
+        await uartChar.writeValue(payload);
+        log(`Gönderildi: ${cmd}`);
+      } catch (err) {
+        log(`Gönderim hatası (${cmd}): ${err.message || err}`);
       }
-      render();
     }
 
-    function toggleSystem() {
-      state.systemOn = !state.systemOn;
-      if (!state.systemOn) {
-        state.pumpOn = false;
-        sendCmd("PUMP:0");
-      } else if (state.waterOk && state.pumpArmedByHysteresis && (state.roomHum === null || state.roomHum < state.nemSet)) {
-        state.pumpOn = true;
-        sendCmd("PUMP:1");
+    function setMode(mode) {
+      const isAuto = mode === "AUTO";
+      document.getElementById("modVal").textContent = isAuto ? "OTOMATİK" : "MANUEL";
+      document.getElementById("autoBtn").classList.toggle("active", isAuto);
+      document.getElementById("manBtn").classList.toggle("active", !isAuto);
+      sendCmd(mode);
+    }
+
+    function setFan(k) {
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById(`f${i}Btn`).classList.toggle("active", i === k);
       }
-      sendCmd(state.systemOn ? "SYS:1" : "SYS:0");
-      render();
+      setMode("MAN");
+      sendCmd(`F${k}`);
     }
 
-    function toggleMode() {
-      state.autoMode = !state.autoMode;
-      sendCmd(state.autoMode ? "MODE:A" : "MODE:M");
-      render();
+    function changeNem(delta) {
+      currentNemSet = Math.max(20, Math.min(95, currentNemSet + delta));
+      document.getElementById("nemSetVal").textContent = `${currentNemSet}%`;
+      sendCmd(`SET:${currentNemSet}`);
     }
-
-    function togglePump() {
-      if (!state.waterOk) {
-        state.pumpOn = false;
-        sendCmd("PUMP:0");
-        render();
-        return;
-      }
-      applyPumpRelayLogic(!state.pumpOn);
-    }
-
-    function setFan(level) {
-      state.fan = level;
-      sendCmd("FAN:" + level);
-      render();
-    }
-
-    function onNemSetChange(val) {
-      state.nemSet = parseInt(val, 10);
-      evaluateHumidityHysteresis();
-      sendCmd("SET:" + state.nemSet);
-      render();
-    }
-
-    function resetFilter() {
-      if (state.filterLife >= 10) return;
-      state.filterLife = 100;
-      sendCmd("FLTRST");
-      render();
-    }
-
-    function render() {
-      const bleBtn = document.getElementById("bleBtn");
-      bleBtn.textContent = state.connected ? "BAĞLI" : "BAĞLAN (BT-05)";
-      bleBtn.classList.toggle("connected", state.connected);
-
-      const sysBtn = document.getElementById("sysBtn");
-      sysBtn.textContent = state.systemOn ? "SİSTEM AÇIK" : "SİSTEM KAPALI";
-      sysBtn.className = "toggle-btn " + (state.systemOn ? "state-green" : "state-red");
-
-      const modeBtn = document.getElementById("modeBtn");
-      modeBtn.textContent = state.autoMode ? "OTOMATİK" : "MANUEL";
-      modeBtn.className = "toggle-btn " + (state.autoMode ? "state-green" : "state-red");
-
-      const pumpBtn = document.getElementById("pumpBtn");
-      const effectivePump = state.waterOk && state.pumpOn;
-      pumpBtn.textContent = effectivePump ? "NEM AÇIK" : "NEM KAPALI";
-      pumpBtn.className = "toggle-btn " + (effectivePump ? "state-green" : "state-red");
-
-      const waterBox = document.getElementById("waterBox");
-      waterBox.textContent = state.waterOk ? "SU VAR" : "SU YOK";
-      waterBox.className = "water-box " + (state.waterOk ? "water-ok" : "water-empty");
-
-      document.getElementById("tempVal").textContent =
-        state.temp !== null && !Number.isNaN(state.temp) ? `${state.temp.toFixed(1)} °C` : "--.- °C";
-      document.getElementById("humVal").textContent =
-        state.roomHum !== null && !Number.isNaN(state.roomHum) ? `%${Math.round(state.roomHum)}` : "-- %";
-
-      document.getElementById("deviceStatus").textContent =
-        `Durum: ${state.systemOn ? (state.autoMode ? "Otomatik Çalışıyor" : "Manuel Çalışıyor") : "Sistem Kapalı"}`;
-
-      const aq = AQ_LIST[state.aqLevel] || AQ_LIST[0];
-      const aqBadge = document.getElementById("aqBadge");
-      aqBadge.textContent = aq.label;
-      aqBadge.style.background = aq.color;
-
-      document.querySelectorAll(".fan-btn").forEach((btn) => {
-        const f = parseInt(btn.getAttribute("data-fan"), 10);
-        btn.classList.toggle("active", f === state.fan);
-      });
-
-      document.getElementById("nemSlider").value = state.nemSet;
-      document.getElementById("nemSetLabel").textContent = `%${state.nemSet}`;
-      document.getElementById("nemRuleInfo").textContent =
-        `Durma: %${state.nemSet} | Tekrar çekme: %${state.nemSet - 5} altı`;
-
-      document.getElementById("filterLifeText").textContent = `%${Math.round(state.filterLife)}`;
-      document.getElementById("filterResetBtn").disabled = state.filterLife >= 10;
-    }
-
-    render();
   </script>
 </body>
 </html>
