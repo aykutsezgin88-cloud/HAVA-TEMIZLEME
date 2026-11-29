@@ -402,6 +402,7 @@
       autoMode: false,
       pumpDesiredOn: false,
       pumpRelayActive: false,
+      explicitPumpOff: false,
       hysteresisPaused: false,
       waterOk: true,
       fan: 1,
@@ -410,7 +411,7 @@
       temp: null,
       filterLife: 100,
       filterWarn: false,
-      aqIndex: 0 // 0: Çok İyi .. 4: Çok Kötü
+      aqIndex: 0
     };
 
     const AQ_LEVELS = [
@@ -582,10 +583,20 @@
       if (rawPump !== undefined) {
         const pumpFromDevice = parseBoolFlag(rawPump);
         state.pumpDesiredOn = pumpFromDevice;
-        state.pumpRelayActive = pumpFromDevice && state.waterOk && state.systemOn;
+        state.explicitPumpOff = !pumpFromDevice;
         if (pumpFromDevice) {
           state.hysteresisPaused = false;
         }
+      } else if (
+        state.systemOn &&
+        state.waterOk &&
+        !state.explicitPumpOff &&
+        state.roomHum !== null &&
+        !Number.isNaN(state.roomHum) &&
+        state.roomHum < state.nemSet
+      ) {
+        state.pumpDesiredOn = true;
+        state.hysteresisPaused = false;
       }
 
       if (data.FAN !== undefined || data.F !== undefined) {
@@ -666,6 +677,7 @@
     function togglePump() {
       if (!state.waterOk) {
         state.pumpDesiredOn = false;
+        state.explicitPumpOff = true;
         state.pumpRelayActive = false;
         sendCmd("P:0");
         render();
@@ -674,11 +686,13 @@
 
       if (state.pumpRelayActive) {
         state.pumpDesiredOn = false;
+        state.explicitPumpOff = true;
         state.hysteresisPaused = false;
         state.pumpRelayActive = false;
         sendCmd("P:0");
       } else {
         state.pumpDesiredOn = true;
+        state.explicitPumpOff = false;
         if (state.roomHum !== null && state.roomHum < state.nemSet) {
           state.hysteresisPaused = false;
         }
