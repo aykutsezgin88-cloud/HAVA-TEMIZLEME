@@ -366,6 +366,44 @@
       line-height: 1.4;
     }
 
+    .time-input-box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .time-input-box label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+
+    input[type="time"] {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 800;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .timer-meta {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .progress-wrap {
       width: 100%;
       height: 13px;
@@ -476,6 +514,27 @@
     </div>
 
     <div class="card">
+      <div class="card-title">Açılış / Kapanış Zamanlayıcı</div>
+      <div class="grid-2" style="margin-bottom: 10px;">
+        <div class="time-input-box">
+          <label for="onTimeInput">AÇILIŞ SAATİ</label>
+          <input id="onTimeInput" type="time" value="08:00" onchange="saveSchedule()" />
+        </div>
+        <div class="time-input-box">
+          <label for="offTimeInput">KAPANIŞ SAATİ</label>
+          <input id="offTimeInput" type="time" value="23:00" onchange="saveSchedule()" />
+        </div>
+      </div>
+      <button id="timerToggleBtn" class="state-red" style="width: 100%;" onclick="toggleSchedule()">
+        ZAMANLAYICI KAPALI
+      </button>
+      <div class="timer-meta">
+        <span id="phoneClockText">Telefon Saati: --:--</span>
+        <span id="syncStatusText">Bağlantıda saat eşlenir</span>
+      </div>
+    </div>
+
+    <div class="card">
       <div class="card-title">Filtre Ömrü (30 Günlük Sayaç)</div>
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <span style="font-size:14px; color:var(--muted);">Kalan Filtre Sağlığı</span>
@@ -494,10 +553,13 @@
   <script>
     const UART_SERVICE_UUID = "0000ffe0-0000-1000-8000-00805f9b34fb";
     const UART_CHAR_UUID    = "0000ffe1-0000-1000-8000-00805f9b34fb";
+    const STORAGE_KEY       = "sezgin_schedule_v1";
+    const PUMP_STORAGE_KEY  = "sezgin_pump_state_v1";
 
     let bleDevice = null;
     let uartChar = null;
     let rxBuffer = "";
+    let lastTriggeredMinute = "";
 
     const state = {
       connected: false,
@@ -514,7 +576,11 @@
       temp: null,
       filterLife: 100,
       filterWarn: false,
-      aqIndex: 0
+      aqIndex: 0,
+      scheduleEnabled: false,
+      onTime: "08:00",
+      offTime: "23:00",
+      lastSyncedTime: null
     };
 
     const AQ_LEVELS = [
@@ -524,6 +590,100 @@
       { label: "KÖTÜ", ratio: 0.75 },
       { label: "ÇOK KÖTÜ", ratio: 1.0 }
     ];
+
+    function persistPumpState() {
+      try {
+        localStorage.setItem(PUMP_STORAGE_KEY, JSON.stringify({
+          pumpDesiredOn: state.pumpDesiredOn,
+          explicitPumpOff: state.explicitPumpOff
+        }));
+      } catch (e) {}
+    }
+
+    function loadPumpState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PUMP_STORAGE_KEY) || "null");
+        if (saved) {
+          if (typeof saved.pumpDesiredOn === "boolean") state.pumpDesiredOn = saved.pumpDesiredOn;
+          if (typeof saved.explicitPumpOff === "boolean") state.explicitPumpOff = saved.explicitPumpOff;
+        }
+      } catch (e) {}
+    }
+
+    function loadSchedule() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved) {
+          if (typeof saved.enabled === "boolean") state.scheduleEnabled = saved.enabled;
+          if (typeof saved.onTime === "string" && saved.onTime) state.onTime = saved.onTime;
+          if (typeof saved.offTime === "string" && saved.offTime) state.offTime = saved.offTime;
+        }
+      } catch (e) {}
+      document.getElementById("onTimeInput").value = state.onTime;
+      document.getElementById("offTimeInput").value = state.offTime;
+    }
+
+    function saveSchedule() {
+      state.onTime = document.getElementById("onTimeInput").value || "08:00";
+      state.offTime = document.getElementById("offTimeInput").value || "23:00";
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          enabled: state.scheduleEnabled,
+          onTime: state.onTime,
+          offTime: state.offTime
+        }));
+      } catch (e) {}
+      render();
+    }
+
+    function toggleSchedule() {
+      state.scheduleEnabled = !state.scheduleEnabled;
+      saveSchedule();
+    }
+
+    function getPhoneTimeHHMM() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    async function syncPhoneClock() {
+      const hhmm = getPhoneTimeHHMM();
+      state.lastSyncedTime = hhmm;
+      if (uartChar) {
+        await sendCmd(`TIME:${hhmm}`);
+      }
+      render();
+    }
+
+    function checkScheduleTick() {
+      const nowStr = getPhoneTimeHHMM();
+      document.getElementById("phoneClockText").textContent = `Telefon Saati: ${nowStr}`;
+
+      if (!state.scheduleEnabled || !state.connected || !uartChar) return;
+      if (nowStr === lastTriggeredMinute) return;
+
+      if (nowStr === state.onTime) {
+        lastTriggeredMinute = nowStr;
+        if (!state.systemOn) {
+          state.systemOn = true;
+          sendCmd("SYS:ON");
+          syncPumpRelay(false);
+          render();
+        }
+      } else if (nowStr === state.offTime) {
+        lastTriggeredMinute = nowStr;
+        if (state.systemOn) {
+          state.systemOn = false;
+          state.pumpRelayActive = false;
+          persistPumpState();
+          sendCmd("P:0");
+          sendCmd("SYS:OFF");
+          render();
+        }
+      }
+    }
 
     function getGradientColor(ratio) {
       const clamped = Math.max(0, Math.min(1, ratio));
@@ -588,6 +748,7 @@
 
         state.connected = true;
         render();
+        await syncPhoneClock();
         await sendCmd("STATUS");
       } catch (err) {
         state.connected = false;
@@ -597,6 +758,7 @@
 
     function onDisconnected() {
       state.connected = false;
+      state.pumpRelayActive = false;
       uartChar = null;
       render();
     }
@@ -687,19 +849,13 @@
         const pumpFromDevice = parseBoolFlag(rawPump);
         state.pumpDesiredOn = pumpFromDevice;
         state.explicitPumpOff = !pumpFromDevice;
+        state.pumpRelayActive = pumpFromDevice && state.systemOn && state.waterOk;
         if (pumpFromDevice) {
           state.hysteresisPaused = false;
         }
-      } else if (
-        state.systemOn &&
-        state.waterOk &&
-        !state.explicitPumpOff &&
-        state.roomHum !== null &&
-        !Number.isNaN(state.roomHum) &&
-        state.roomHum < state.nemSet
-      ) {
-        state.pumpDesiredOn = true;
-        state.hysteresisPaused = false;
+        persistPumpState();
+      } else if (!state.systemOn || !state.waterOk) {
+        state.pumpRelayActive = false;
       }
 
       if (data.FAN !== undefined || data.F !== undefined) {
@@ -744,6 +900,7 @@
         state.systemOn &&
         state.waterOk &&
         state.pumpDesiredOn &&
+        !state.explicitPumpOff &&
         !state.hysteresisPaused;
 
       if (shouldEngage !== state.pumpRelayActive) {
@@ -782,16 +939,18 @@
         state.pumpDesiredOn = false;
         state.explicitPumpOff = true;
         state.pumpRelayActive = false;
+        persistPumpState();
         sendCmd("P:0");
         render();
         return;
       }
 
-      if (state.pumpRelayActive) {
+      if (state.pumpRelayActive || state.pumpDesiredOn) {
         state.pumpDesiredOn = false;
         state.explicitPumpOff = true;
         state.hysteresisPaused = false;
         state.pumpRelayActive = false;
+        persistPumpState();
         sendCmd("P:0");
       } else {
         state.pumpDesiredOn = true;
@@ -799,6 +958,7 @@
         if (state.roomHum !== null && state.roomHum < state.nemSet) {
           state.hysteresisPaused = false;
         }
+        persistPumpState();
         syncPumpRelay(false);
       }
       render();
@@ -855,7 +1015,14 @@
       modeBtn.className = state.autoMode ? "state-green" : "state-red";
 
       const pumpBtn = document.getElementById("pumpToggleBtn");
-      const showPumpAsOn = state.pumpRelayActive || (state.connected && state.waterOk && state.pumpDesiredOn && !state.hysteresisPaused);
+      const showPumpAsOn = state.pumpRelayActive || (
+        state.systemOn &&
+        state.waterOk &&
+        state.pumpDesiredOn &&
+        !state.explicitPumpOff &&
+        !state.hysteresisPaused &&
+        (state.roomHum === null || state.roomHum < state.nemSet)
+      );
       pumpBtn.textContent = showPumpAsOn ? "NEM AÇIK" : "NEM KAPALI";
       pumpBtn.className = showPumpAsOn ? "state-green" : "state-red";
 
@@ -892,6 +1059,17 @@
       document.getElementById("nemRuleText").textContent =
         `Hedefe (%${state.nemSet}) ulaşınca pompa durur; %${lowTarget} altına inince tekrar çeker.`;
 
+      const timerBtn = document.getElementById("timerToggleBtn");
+      timerBtn.textContent = state.scheduleEnabled
+        ? `ZAMANLAYICI AÇIK (${state.onTime} - ${state.offTime})`
+        : "ZAMANLAYICI KAPALI";
+      timerBtn.className = state.scheduleEnabled ? "state-green" : "state-red";
+
+      document.getElementById("phoneClockText").textContent = `Telefon Saati: ${getPhoneTimeHHMM()}`;
+      document.getElementById("syncStatusText").textContent = state.lastSyncedTime
+        ? `Son eşitleme: ${state.lastSyncedTime}`
+        : "Bağlantıda saat eşlenir";
+
       document.getElementById("filtVal").textContent = `%${state.filterLife}`;
       const bar = document.getElementById("filtBar");
       bar.style.width = `${state.filterLife}%`;
@@ -902,7 +1080,11 @@
       document.getElementById("filtResetBtn").disabled = state.filterLife >= 10;
     }
 
+    loadPumpState();
+    loadSchedule();
     render();
+    checkScheduleTick();
+    setInterval(checkScheduleTick, 5000);
   </script>
 </body>
 </html>
