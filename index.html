@@ -554,7 +554,7 @@
     const UART_SERVICE_UUID = "0000ffe0-0000-1000-8000-00805f9b34fb";
     const UART_CHAR_UUID    = "0000ffe1-0000-1000-8000-00805f9b34fb";
     const STORAGE_KEY       = "sezgin_schedule_v1";
-    const PUMP_STORAGE_KEY  = "sezgin_pump_state_v1";
+    const PUMP_STORAGE_KEY  = "sezgin_pump_on_v2";
 
     let bleDevice = null;
     let uartChar = null;
@@ -565,9 +565,7 @@
       connected: false,
       systemOn: false,
       autoMode: false,
-      pumpDesiredOn: false,
-      pumpRelayActive: false,
-      explicitPumpOff: false,
+      pumpOn: false,
       hysteresisPaused: false,
       waterOk: true,
       fan: 1,
@@ -591,23 +589,20 @@
       { label: "ÇOK KÖTÜ", ratio: 1.0 }
     ];
 
-    function persistPumpState() {
+    function savePumpState(val) {
+      state.pumpOn = Boolean(val);
       try {
-        localStorage.setItem(PUMP_STORAGE_KEY, JSON.stringify({
-          pumpDesiredOn: state.pumpDesiredOn,
-          explicitPumpOff: state.explicitPumpOff
-        }));
+        localStorage.setItem(PUMP_STORAGE_KEY, state.pumpOn ? "1" : "0");
       } catch (e) {}
     }
 
     function loadPumpState() {
       try {
-        const saved = JSON.parse(localStorage.getItem(PUMP_STORAGE_KEY) || "null");
-        if (saved) {
-          if (typeof saved.pumpDesiredOn === "boolean") state.pumpDesiredOn = saved.pumpDesiredOn;
-          if (typeof saved.explicitPumpOff === "boolean") state.explicitPumpOff = saved.explicitPumpOff;
-        }
-      } catch (e) {}
+        const raw = localStorage.getItem(PUMP_STORAGE_KEY);
+        state.pumpOn = raw === "1";
+      } catch (e) {
+        state.pumpOn = false;
+      }
     }
 
     function loadSchedule() {
@@ -669,15 +664,13 @@
         if (!state.systemOn) {
           state.systemOn = true;
           sendCmd("SYS:ON");
-          syncPumpRelay(false);
           render();
         }
       } else if (nowStr === state.offTime) {
         lastTriggeredMinute = nowStr;
         if (state.systemOn) {
           state.systemOn = false;
-          state.pumpRelayActive = false;
-          persistPumpState();
+          savePumpState(false);
           sendCmd("P:0");
           sendCmd("SYS:OFF");
           render();
@@ -758,7 +751,6 @@
 
     function onDisconnected() {
       state.connected = false;
-      state.pumpRelayActive = false;
       uartChar = null;
       render();
     }
@@ -796,8 +788,7 @@
       if (Object.keys(data).length === 0) return;
 
       if (data.SYS !== undefined || data.SYSTEM !== undefined) {
-        const rawSys = data.SYS ?? data.SYSTEM;
-        state.systemOn = parseBoolFlag(rawSys);
+        state.systemOn = parseBoolFlag(data.SYS ?? data.SYSTEM);
       }
 
       if (data.MOD !== undefined || data.MODE !== undefined) {
@@ -846,16 +837,7 @@
 
       const rawPump = data.PUMP ?? data.P ?? data.NEMAKTIF ?? data.HUMIDIFIER;
       if (rawPump !== undefined) {
-        const pumpFromDevice = parseBoolFlag(rawPump);
-        state.pumpDesiredOn = pumpFromDevice;
-        state.explicitPumpOff = !pumpFromDevice;
-        state.pumpRelayActive = pumpFromDevice && state.systemOn && state.waterOk;
-        if (pumpFromDevice) {
-          state.hysteresisPaused = false;
-        }
-        persistPumpState();
-      } else if (!state.systemOn || !state.waterOk) {
-        state.pumpRelayActive = false;
+        savePumpState(parseBoolFlag(rawPump));
       }
 
       if (data.FAN !== undefined || data.F !== undefined) {
@@ -871,7 +853,24 @@
         state.filterWarn = f === 0 || data.FILT_WARN === "1";
       }
 
-      syncPumpRelay(true);
+      const lowThreshold = state.nemSet - 5;
+      if (state.roomHum !== null && !Number.isNaN(state.roomHum)) {
+        if (state.roomHum >= state.nemSet) {
+          state.hysteresisPaused = true;
+          if (state.pumpOn) {
+            savePumpState(false);
+            sendCmd("P:0");
+          }
+        } else if (state.roomHum <= lowThreshold) {
+          state.hysteresisPaused = false;
+        }
+      }
+
+      if (!state.waterOk && state.pumpOn) {
+        savePumpState(false);
+        sendCmd("P:0");
+      }
+
       render();
     }
 
@@ -885,45 +884,12 @@
       }
     }
 
-    function syncPumpRelay(fromTelemetry = false) {
-      const lowThreshold = state.nemSet - 5;
-
-      if (state.roomHum !== null && !Number.isNaN(state.roomHum)) {
-        if (state.roomHum >= state.nemSet) {
-          state.hysteresisPaused = true;
-        } else if (state.roomHum <= lowThreshold) {
-          state.hysteresisPaused = false;
-        }
-      }
-
-      const shouldEngage =
-        state.systemOn &&
-        state.waterOk &&
-        state.pumpDesiredOn &&
-        !state.explicitPumpOff &&
-        !state.hysteresisPaused;
-
-      if (shouldEngage !== state.pumpRelayActive) {
-        state.pumpRelayActive = shouldEngage;
-        if (!fromTelemetry) {
-          sendCmd(shouldEngage ? "P:1" : "P:0");
-        }
-      } else if (!state.waterOk && state.pumpRelayActive) {
-        state.pumpRelayActive = false;
-        if (!fromTelemetry) {
-          sendCmd("P:0");
-        }
-      }
-    }
-
     function toggleSystem() {
       state.systemOn = !state.systemOn;
       sendCmd(state.systemOn ? "SYS:ON" : "SYS:OFF");
       if (!state.systemOn) {
-        state.pumpRelayActive = false;
+        savePumpState(false);
         sendCmd("P:0");
-      } else {
-        syncPumpRelay(false);
       }
       render();
     }
@@ -936,30 +902,20 @@
 
     function togglePump() {
       if (!state.waterOk) {
-        state.pumpDesiredOn = false;
-        state.explicitPumpOff = true;
-        state.pumpRelayActive = false;
-        persistPumpState();
+        savePumpState(false);
         sendCmd("P:0");
         render();
         return;
       }
 
-      if (state.pumpRelayActive || state.pumpDesiredOn) {
-        state.pumpDesiredOn = false;
-        state.explicitPumpOff = true;
+      if (state.pumpOn) {
+        savePumpState(false);
         state.hysteresisPaused = false;
-        state.pumpRelayActive = false;
-        persistPumpState();
         sendCmd("P:0");
       } else {
-        state.pumpDesiredOn = true;
-        state.explicitPumpOff = false;
-        if (state.roomHum !== null && state.roomHum < state.nemSet) {
-          state.hysteresisPaused = false;
-        }
-        persistPumpState();
-        syncPumpRelay(false);
+        savePumpState(true);
+        state.hysteresisPaused = false;
+        sendCmd("P:1");
       }
       render();
     }
@@ -975,7 +931,6 @@
     function onNemSliderChange(val) {
       state.nemSet = Math.max(45, Math.min(65, parseInt(val, 10) || 55));
       sendCmd(`SET:${state.nemSet}`);
-      syncPumpRelay(false);
       render();
     }
 
@@ -1015,16 +970,9 @@
       modeBtn.className = state.autoMode ? "state-green" : "state-red";
 
       const pumpBtn = document.getElementById("pumpToggleBtn");
-      const showPumpAsOn = state.pumpRelayActive || (
-        state.systemOn &&
-        state.waterOk &&
-        state.pumpDesiredOn &&
-        !state.explicitPumpOff &&
-        !state.hysteresisPaused &&
-        (state.roomHum === null || state.roomHum < state.nemSet)
-      );
-      pumpBtn.textContent = showPumpAsOn ? "NEM AÇIK" : "NEM KAPALI";
-      pumpBtn.className = showPumpAsOn ? "state-green" : "state-red";
+      const isPumpActuallyOn = state.pumpOn && state.waterOk && !state.hysteresisPaused;
+      pumpBtn.textContent = isPumpActuallyOn ? "NEM AÇIK" : "NEM KAPALI";
+      pumpBtn.className = isPumpActuallyOn ? "state-green" : "state-red";
 
       const waterBox = document.getElementById("waterBox");
       waterBox.textContent = state.waterOk ? "SU VAR" : "SU YOK";
