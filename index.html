@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Karaca Oksijen Plus Kontrol</title>
+  <title>SEZGİN NEM HAVA TEMİZLEME</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -56,8 +56,9 @@
     }
 
     .title {
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.25;
     }
 
     .ble-btn {
@@ -69,6 +70,7 @@
       color: #fff;
       background: var(--blue);
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .ble-btn.connected {
@@ -246,7 +248,7 @@
 <body>
   <div class="app">
     <div class="card top-bar">
-      <div class="title">KARACA OKSİJEN PLUS</div>
+      <div class="title">SEZGİN NEM HAVA TEMİZLEME</div>
       <button id="bleBtn" class="ble-btn" onclick="toggleBle()">BAĞLAN (BT-05)</button>
     </div>
 
@@ -320,7 +322,7 @@
       waterOk: true,
       temp: null,
       roomHum: null,
-      aqLevel: 0, // 0: Çok İyi, 1: İyi, 2: Normal, 3: Kötü, 4: Çok Kötü
+      aqLevel: 0,
       fan: 1,
       nemSet: 50,
       pumpArmedByHysteresis: true,
@@ -341,14 +343,14 @@
 
     async function toggleBle() {
       if (state.connected) {
-        if (bleDevice && bleDevice.gatt.connected) {
+        if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
           bleDevice.gatt.disconnect();
         }
         return;
       }
 
-      if (!navigator.bluetooth) {
-        alert("Bu tarayıcı Web Bluetooth desteklemiyor. iPhone'da Bluefy kullanın.");
+      if (!navigator.bluetooth || !navigator.bluetooth.requestDevice) {
+        alert("Web Bluetooth desteklenmiyor. iPhone'da Bluefy üzerinden açın.");
         return;
       }
 
@@ -372,6 +374,7 @@
       } catch (err) {
         state.connected = false;
         render();
+        alert("Bağlantı kurulamadı: " + (err && err.message ? err.message : "Cihaz seçilmedi veya zaman aşımı oluştu."));
       }
     }
 
@@ -383,8 +386,17 @@
 
     async function sendCmd(cmd) {
       if (!uartCharacteristic || !state.connected) return;
-      const encoder = new TextEncoder();
-      await uartCharacteristic.writeValue(encoder.encode(cmd + "\n"));
+      try {
+        const encoder = new TextEncoder();
+        const payload = encoder.encode(cmd + "\n");
+        if (typeof uartCharacteristic.writeValueWithoutResponse === "function") {
+          await uartCharacteristic.writeValueWithoutResponse(payload);
+        } else {
+          await uartCharacteristic.writeValue(payload);
+        }
+      } catch (err) {
+        // Yazma hatası durumunda bağlantıyı kilitlemeden devam et
+      }
     }
 
     function onBleNotify(event) {
@@ -395,7 +407,6 @@
       lines.forEach((line) => parseTelemetry(line.trim()));
     }
 
-    // Örnek gelen satırlar: SYS:1, MODE:A, PUMP:1, WATER:1, T:23.5, H:48, AQ:1, FAN:3, SET:55, FLT:8
     function parseTelemetry(line) {
       if (!line) return;
       const parts = line.split(",");
@@ -505,18 +516,6 @@
         return;
       }
       applyPumpRelayLogic(!state.pumpOn);
-    }
-
-    function setWaterStatus(hasWater) {
-      state.waterOk = hasWater;
-      if (!state.waterOk) {
-        state.pumpOn = false;
-        sendCmd("PUMP:0");
-      } else if (state.systemOn && state.pumpArmedByHysteresis && (state.roomHum === null || state.roomHum < state.nemSet)) {
-        state.pumpOn = true;
-        sendCmd("PUMP:1");
-      }
-      render();
     }
 
     function setFan(level) {
