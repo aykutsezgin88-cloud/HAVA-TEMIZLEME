@@ -712,7 +712,10 @@
 
     function parseBoolFlag(raw) {
       const v = String(raw || "").trim().toUpperCase();
-      return v === "1" || v === "ON" || v === "TRUE" || v === "OPEN" || v === "ACTIVE" || v === "VAR" || v === "OK";
+      if (v === "0" || v === "OFF" || v === "KAPALI" || v === "FALSE" || v === "YOK") {
+        return false;
+      }
+      return v === "1" || v === "ON" || v === "ACIK" || v === "AÇIK" || v === "TRUE" || v === "OPEN" || v === "ACTIVE" || v === "VAR" || v === "OK";
     }
 
     async function toggleConnect() {
@@ -789,8 +792,8 @@
 
       if (Object.keys(data).length === 0) return;
 
-      if (data.SYS !== undefined || data.SYSTEM !== undefined) {
-        state.systemOn = parseBoolFlag(data.SYS ?? data.SYSTEM);
+      if (data.SYS !== undefined || data.SYSTEM !== undefined || data.SIS !== undefined) {
+        state.systemOn = parseBoolFlag(data.SYS ?? data.SYSTEM ?? data.SIS);
       }
 
       if (data.MOD !== undefined || data.MODE !== undefined) {
