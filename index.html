@@ -842,7 +842,10 @@
       }
 
       if (data.NEM_ISTEK !== undefined) {
-        savePumpState(parseBoolFlag(data.NEM_ISTEK));
+        const istek = parseBoolFlag(data.NEM_ISTEK);
+        if (state.systemOn || istek) {
+          savePumpState(istek);
+        }
       } else if (data.PUMP !== undefined || data.P !== undefined) {
         const pumpActive = parseBoolFlag(data.PUMP ?? data.P);
         if (pumpActive) {
@@ -895,6 +898,9 @@
         sendCmd("P:0");
         sendCmd("SYS:OFF");
       } else {
+        if (state.pumpOn && state.waterOk) {
+          state.hysteresisPaused = false;
+        }
         sendCmd("SYS:ON");
         if (state.pumpOn && state.waterOk) {
           sendCmd("P:1");
@@ -927,7 +933,6 @@
       } else {
         savePumpState(true);
         state.hysteresisPaused = false;
-        sendCmd("P:1");
         if (state.systemOn) {
           sendCmd("P:1");
         }
