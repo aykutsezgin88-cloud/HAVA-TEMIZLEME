@@ -3,1064 +3,491 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SEZGİN NEM HAVA TEMİZLEME</title>
+  <title>Sezgin Hava Temizleme & Nemlendirme</title>
   <style>
-    :root {
-      --bg-1: #070b12;
-      --bg-2: #0d1524;
-      --card: rgba(17, 26, 42, 0.82);
-      --border: rgba(125, 165, 225, 0.2);
-      --border-glow: rgba(56, 189, 248, 0.38);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --green: #22c55e;
-      --green-soft: rgba(34, 197, 94, 0.16);
-      --red: #ef4444;
-      --red-soft: rgba(239, 68, 68, 0.16);
-      --blue: #38bdf8;
-      --blue-soft: rgba(56, 189, 248, 0.18);
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
       margin: 0;
-      min-height: 100vh;
       padding: 16px;
-      background:
-        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.16), transparent 36%),
-        radial-gradient(circle at 88% 18%, rgba(34, 197, 94, 0.14), transparent 38%),
-        radial-gradient(circle at 50% 100%, rgba(37, 99, 235, 0.18), transparent 45%),
-        linear-gradient(165deg, var(--bg-1) 0%, var(--bg-2) 100%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
     }
-
     .app {
-      max-width: 490px;
+      max-width: 520px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 14px;
     }
-
-    .header {
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(145deg, rgba(22, 34, 56, 0.94), rgba(13, 20, 34, 0.94));
-      border: 1px solid var(--border-glow);
-      border-radius: 22px;
-      padding: 18px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(34, 197, 94, 0.25));
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      font-size: 18px;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
-      flex-shrink: 0;
-    }
-
-    .title {
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: 0.6px;
-      margin: 0;
-      line-height: 1.25;
-      color: #ffffff;
-    }
-
-    .subtitle {
-      font-size: 11px;
-      color: var(--muted);
-      letter-spacing: 0.4px;
-      margin-top: 2px;
-    }
-
-    .top-bar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-
-    .badge .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #64748b;
-    }
-
-    .badge.ok {
-      color: #4ade80;
-      background: var(--green-soft);
-      border-color: rgba(74, 222, 128, 0.4);
-      box-shadow: 0 0 14px rgba(34, 197, 94, 0.16);
-    }
-
-    .badge.ok .dot {
-      background: #4ade80;
-      box-shadow: 0 0 8px #4ade80;
-    }
-
-    .badge.warn {
-      color: #f87171;
-      background: var(--red-soft);
-      border-color: rgba(248, 113, 113, 0.4);
-    }
-
-    .badge.warn .dot {
-      background: #f87171;
-      box-shadow: 0 0 8px #f87171;
-    }
-
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 15px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 14px;
     }
-
-    .card-title {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      margin: 0 0 10px 0;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 10px;
     }
-
-    .stat-box {
-      background: linear-gradient(160deg, rgba(30, 44, 70, 0.78), rgba(17, 25, 41, 0.9));
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 16px;
-      padding: 14px 12px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      min-height: 82px;
+    h1 {
+      font-size: 1.05rem;
+      margin: 0;
+      line-height: 1.3;
     }
-
-    .stat-label {
-      font-size: 11px;
+    .badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
       font-weight: 700;
-      letter-spacing: 0.7px;
-      color: var(--muted);
-      margin-bottom: 6px;
+      background: #334155;
+      color: #e2e8f0;
+      white-space: nowrap;
     }
-
-    .stat-val {
-      font-size: 25px;
-      font-weight: 900;
-      letter-spacing: -0.4px;
-    }
-
-    .aq-val {
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: 0.4px;
-      color: #22c55e;
-      transition: color 0.25s ease, text-shadow 0.25s ease;
-    }
-
+    .badge.ok { background: #14532d; color: #86efac; }
+    .badge.warn { background: #7f1d1d; color: #fca5a5; }
     .btn-row {
       display: flex;
       gap: 8px;
+      margin-top: 10px;
       flex-wrap: wrap;
     }
-
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #334155;
+      color: #f8fafc;
+      transition: 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button.primary { background: #2563eb; color: #fff; }
+    button.green { background: #16a34a; color: #fff; }
+    button.red { background: #dc2626; color: #fff; }
+    button.active-mode { background: #16a34a; color: #fff; outline: 2px solid #86efac; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .metric {
+      background: #0f172a;
+      border: 1px solid #293548;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .metric .label {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .metric .value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+    .metric .sub {
+      font-size: 0.7rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .air-good { color: #4ade80; }
+    .air-bad { color: #f87171; }
     .fan-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
+      gap: 6px;
       margin-top: 8px;
     }
-
-    button {
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      background: linear-gradient(180deg, rgba(34, 49, 76, 0.92), rgba(22, 32, 52, 0.96));
-      color: var(--text);
-      border-radius: 14px;
-      padding: 13px 12px;
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    button:active:not(:disabled) {
-      transform: scale(0.97);
-    }
-
-    button.connect-btn {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      border-color: rgba(125, 211, 252, 0.45);
-      color: #fff;
-      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
-    }
-
-    button.connect-btn.connected {
-      background: linear-gradient(135deg, #16a34a, #15803d);
-      border-color: rgba(134, 239, 172, 0.45);
-      color: #fff;
-      box-shadow: 0 6px 20px rgba(22, 163, 74, 0.35);
-    }
-
-    button.state-green {
-      background: linear-gradient(145deg, rgba(34, 197, 94, 0.24), rgba(21, 128, 61, 0.22));
-      border-color: rgba(74, 222, 128, 0.55);
-      color: #4ade80;
-      box-shadow: 0 0 18px rgba(34, 197, 94, 0.2);
-    }
-
-    button.state-red {
-      background: linear-gradient(145deg, rgba(239, 68, 68, 0.22), rgba(153, 27, 27, 0.2));
-      border-color: rgba(248, 113, 113, 0.5);
-      color: #f87171;
-      box-shadow: 0 0 16px rgba(239, 68, 68, 0.14);
-    }
-
-    button.fan-active {
-      background: linear-gradient(135deg, #22c55e, #15803d);
-      border-color: rgba(187, 247, 208, 0.55);
-      color: #fff;
-      box-shadow: 0 0 16px rgba(34, 197, 94, 0.42);
-      transform: translateY(-1px);
-    }
-
-    button.reset-btn {
-      background: linear-gradient(135deg, #22c55e, #15803d);
-      border-color: rgba(187, 247, 208, 0.45);
-      color: #fff;
-      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.3);
-    }
-
-    button:disabled {
-      background: rgba(23, 33, 50, 0.65);
-      border-color: rgba(148, 163, 184, 0.12);
-      color: #64748b;
-      box-shadow: none;
-      cursor: not-allowed;
-    }
-
-    .flex-1 {
-      flex: 1;
-    }
-
-    .water-box {
-      border-radius: 14px;
-      padding: 13px 12px;
-      font-size: 14px;
-      font-weight: 900;
-      text-align: center;
-      letter-spacing: 0.6px;
-      border: 1px solid transparent;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .water-ok {
-      background: linear-gradient(145deg, rgba(56, 189, 248, 0.22), rgba(2, 132, 199, 0.2));
-      border-color: rgba(125, 211, 252, 0.5);
-      color: #7dd3fc;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.2);
-    }
-
-    .water-empty {
-      background: linear-gradient(145deg, rgba(239, 68, 68, 0.24), rgba(153, 27, 27, 0.2));
-      border-color: rgba(248, 113, 113, 0.55);
-      color: #f87171;
-      box-shadow: 0 0 18px rgba(239, 68, 68, 0.22);
-    }
-
-    .nem-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #cbd5e1;
       margin-bottom: 8px;
     }
-
-    .nem-val {
-      font-size: 22px;
-      font-weight: 900;
-      color: #38bdf8;
-      text-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    .small-info {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-top: 8px;
     }
-
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 10px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.35), rgba(34, 197, 94, 0.35));
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      outline: none;
-      margin: 10px 0 10px 0;
+    input[type="number"], input[type="time"] {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 0.88rem;
     }
-
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #7dd3fc, #0284c7);
-      border: 2px solid #ffffff;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.65);
-      cursor: pointer;
-    }
-
-    .nem-info {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-
-    .time-input-box {
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 14px;
-      padding: 10px 12px;
+    .inline-group {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .time-input-box label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      letter-spacing: 0.5px;
-    }
-
-    input[type="time"] {
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      font-size: 18px;
-      font-weight: 800;
-      outline: none;
-      font-family: inherit;
-    }
-
-    .timer-meta {
-      margin-top: 10px;
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
+      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
-
-    .progress-wrap {
-      width: 100%;
-      height: 13px;
-      background: rgba(15, 23, 42, 0.85);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      margin: 8px 0 10px 0;
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, #16a34a, #4ade80);
-      box-shadow: 0 0 14px rgba(34, 197, 94, 0.4);
-      transition: width 0.25s ease, background 0.25s ease;
-    }
-
-    .progress-bar.low {
-      background: linear-gradient(90deg, #dc2626, #f87171);
-      box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
-    }
-
-    .warn-text {
-      color: #f87171;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 10px;
-      display: none;
+    pre#logBox {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.74rem;
+      color: #94a3b8;
+      max-height: 150px;
+      overflow-y: auto;
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="header">
-      <div class="brand-row">
-        <div class="brand-icon">✦</div>
-        <div>
-          <div class="title">SEZGİN NEM HAVA TEMİZLEME</div>
-          <div class="subtitle">Akıllı Hava Kalitesi &amp; Nem Kontrol Ünitesi</div>
+    <div class="card">
+      <div class="header-row">
+        <h1>Hava Temizleme & Nemlendirme</h1>
+        <span id="connBadge" class="badge">BAĞLI DEĞİL</span>
+      </div>
+      <div class="btn-row">
+        <button id="btnConnect" class="primary" onclick="connectBT()">BAĞLAN (BT-05)</button>
+        <button onclick="disconnectBT()">KOPAR</button>
+        <button onclick="sendCmd('STATUS')">DURUM YENİLE</button>
+        <button id="btnSys" class="green" onclick="toggleSystem()">SİSTEM: AÇIK</button>
+      </div>
+      <div class="small-info" id="clockInfo">Son eşitleme: --:--</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Partikül ve Hava Kalitesi</div>
+      <div class="grid-3">
+        <div class="metric">
+          <div class="label">PM2.5</div>
+          <div id="pm25Val" class="value">--</div>
+          <div class="sub">İnce partikül</div>
         </div>
-      </div>
-      <div class="top-bar">
-        <span id="bleBadge" class="badge"><span class="dot"></span>BLE: Bağlı Değil</span>
-        <span id="sysBadge" class="badge"><span class="dot"></span>Sistem: KAPALI</span>
-      </div>
-      <div class="btn-row" style="margin-top: 13px;">
-        <button id="connectBtn" class="connect-btn flex-1" onclick="toggleConnect()">BAĞLAN (BT-05)</button>
-        <button onclick="sendCmd('STATUS')">DURUM</button>
-      </div>
-    </div>
-
-    <div class="card grid-2">
-      <button id="sysToggleBtn" class="state-red" onclick="toggleSystem()">SİSTEM KAPALI</button>
-      <button id="modeToggleBtn" class="state-red" onclick="toggleMode()">MANUEL</button>
-    </div>
-
-    <div class="card grid-2">
-      <button id="pumpToggleBtn" class="state-red" onclick="togglePump()">NEM KAPALI</button>
-      <div id="waterBox" class="water-box water-ok">SU VAR</div>
-    </div>
-
-    <div class="card grid-2">
-      <div class="stat-box">
-        <div class="stat-label">EV ISI</div>
-        <div id="tempVal" class="stat-val">--.- °C</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">EV NEM</div>
-        <div id="humVal" class="stat-val">-- %</div>
-      </div>
-    </div>
-
-    <div class="card grid-2">
-      <div class="stat-box">
-        <div class="stat-label">PM2.5</div>
-        <div id="pm25Val" class="stat-val">--</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">HAVA KALİTESİ</div>
-        <div id="aqVal" class="aq-val">ÇOK İYİ</div>
+        <div class="metric">
+          <div class="label">PM10</div>
+          <div id="pm10Val" class="value">--</div>
+          <div class="sub">PM2.5 + kaba toz</div>
+        </div>
+        <div class="metric">
+          <div class="label">HAVA KALİTESİ</div>
+          <div id="airStatus" class="value air-good">--</div>
+          <div id="kademeSub" class="sub">Kademe: --</div>
+        </div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">Fan Kademesi (1 - 5)</div>
+      <div class="section-title">Fan Modu ve Kademe (1 - 5)</div>
+      <div class="btn-row">
+        <button id="btnAuto" class="active-mode" onclick="setMode('AUTO')">OTOMATİK (PM2.5 / PM10)</button>
+        <button id="btnMan" onclick="setMode('MAN')">MANUEL</button>
+      </div>
       <div class="fan-grid">
-        <button id="f1Btn" class="fan-active" onclick="setFan(1)">1</button>
-        <button id="f2Btn" onclick="setFan(2)">2</button>
-        <button id="f3Btn" onclick="setFan(3)">3</button>
-        <button id="f4Btn" onclick="setFan(4)">4</button>
-        <button id="f5Btn" onclick="setFan(5)">5</button>
+        <button id="f1" onclick="setFan(1)">F1</button>
+        <button id="f2" onclick="setFan(2)">F2</button>
+        <button id="f3" onclick="setFan(3)">F3</button>
+        <button id="f4" onclick="setFan(4)">F4</button>
+        <button id="f5" onclick="setFan(5)">F5</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="nem-top">
-        <span class="card-title" style="margin: 0;">NEM SET</span>
-        <span id="nemSetVal" class="nem-val">%55</span>
-      </div>
-      <input
-        id="nemSlider"
-        type="range"
-        min="45"
-        max="65"
-        step="1"
-        value="55"
-        oninput="onNemSliderChange(this.value)"
-      />
-      <div id="nemRuleText" class="nem-info">Hedefe (%55) ulaşınca pompa durur; %50 altına inince tekrar çeker.</div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">Açılış / Kapanış Zamanlayıcı</div>
-      <div class="grid-2" style="margin-bottom: 10px;">
-        <div class="time-input-box">
-          <label for="onTimeInput">AÇILIŞ SAATİ</label>
-          <input id="onTimeInput" type="time" value="08:00" onchange="saveSchedule()" />
+      <div class="section-title">Nem ve Su Durumu</div>
+      <div class="grid-2">
+        <div class="metric">
+          <div class="label">HEDEF NEM (%)</div>
+          <div id="nemSetVal" class="value">65%</div>
+          <div id="pumpVal" class="sub">Pompa: --</div>
         </div>
-        <div class="time-input-box">
-          <label for="offTimeInput">KAPANIŞ SAATİ</label>
-          <input id="offTimeInput" type="time" value="23:00" onchange="saveSchedule()" />
+        <div class="metric">
+          <div class="label">SU / FİLTRE</div>
+          <div id="suVal" class="value">--</div>
+          <div id="filtVal" class="sub">Filtre: --%</div>
         </div>
       </div>
-      <button id="timerToggleBtn" class="state-red" style="width: 100%;" onclick="toggleSchedule()">
-        ZAMANLAYICI KAPALI
-      </button>
-      <div class="timer-meta">
-        <span id="phoneClockText">Telefon Saati: --:--</span>
-        <span id="syncStatusText">Bağlantıda saat eşlenir</span>
+      <div class="btn-row">
+        <input id="nemInput" type="number" min="20" max="95" value="65" style="width:76px;" />
+        <button class="primary" onclick="applyNemSet()">HEDEF AYARLA</button>
+        <button id="btnPumpReq" class="green" onclick="togglePumpReq()">NEM İSTEĞİ: AÇIK</button>
+        <button onclick="sendCmd('FILTER:RESET')">FİLTRE SIFIRLA</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">Filtre Ömrü (30 Günlük Sayaç)</div>
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:14px; color:var(--muted);">Kalan Filtre Sağlığı</span>
-        <span id="filtVal" style="font-size:20px; font-weight:800;">%100</span>
+      <div class="section-title">Zamanlayıcı</div>
+      <div class="inline-group">
+        <label>Açılış:</label>
+        <input id="tmrOn" type="time" value="08:00" />
+        <label>Kapanış:</label>
+        <input id="tmrOff" type="time" value="23:00" />
       </div>
-      <div class="progress-wrap">
-        <div id="filtBar" class="progress-bar"></div>
+      <div class="btn-row">
+        <button id="btnTmr" onclick="toggleTimer()">ZAMANLAYICI: KAPALI</button>
+        <button class="primary" onclick="saveTimer(true)">ZAMANLAYICIYI KAYDET</button>
+        <button onclick="syncPhoneClock()">SAATİ EŞİTLE</button>
       </div>
-      <div id="filtWarn" class="warn-text">Filtre ömrü kritik seviyede — filtre temizlenmeli!</div>
-      <button id="filtResetBtn" class="reset-btn" style="width:100%;" onclick="resetFilter()" disabled>
-        FİLTRE SIFIRLA (%100)
-      </button>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Cihaz Logu</div>
+      <pre id="logBox">Hazır...</pre>
     </div>
   </div>
 
   <script>
-    const UART_SERVICE_UUID = "0000ffe0-0000-1000-8000-00805f9b34fb";
-    const UART_CHAR_UUID    = "0000ffe1-0000-1000-8000-00805f9b34fb";
-    const STORAGE_KEY       = "sezgin_schedule_v1";
-    const PUMP_STORAGE_KEY  = "sezgin_pump_on_v2";
+    // Not: Web Bluetooth (BLE) / Serial uyumluluguna gore baglanti yonetimi
+    let btDevice = null;
+    let btServer = null;
+    let rxChar = null;
+    let txChar = null;
+    let lineBuffer = "";
 
-    let bleDevice = null;
-    let uartChar = null;
-    let rxBuffer = "";
-    let lastTriggeredMinute = "";
-
-    const state = {
-      connected: false,
-      systemOn: false,
-      autoMode: false,
-      pumpOn: false,
-      hysteresisPaused: false,
-      waterOk: true,
-      fan: 1,
-      nemSet: 55,
-      roomHum: null,
-      temp: null,
+    let state = {
+      sysOn: true,
+      mode: "AUTO",
       pm25: null,
-      filterLife: 100,
-      filterWarn: false,
-      scheduleEnabled: false,
-      onTime: "08:00",
-      offTime: "23:00",
-      lastSyncedTime: null
+      pm10: null,
+      nemSet: 65,
+      pump: false,
+      nemIstek: true,
+      suVar: null,
+      kademe: 1,
+      filt: 100,
+      tmrAktif: false
     };
 
-    function savePumpState(val) {
-      state.pumpOn = Boolean(val);
-      try {
-        localStorage.setItem(PUMP_STORAGE_KEY, state.pumpOn ? "1" : "0");
-      } catch (e) {}
+    function appendLog(msg) {
+      const box = document.getElementById("logBox");
+      const timeStr = new Date().toLocaleTimeString("tr-TR");
+      box.textContent += `[${timeStr}] ${msg}\n`;
+      box.scrollTop = box.scrollHeight;
     }
 
-    function loadPumpState() {
-      try {
-        const raw = localStorage.getItem(PUMP_STORAGE_KEY);
-        state.pumpOn = raw === "1";
-      } catch (e) {
-        state.pumpOn = false;
-      }
-    }
-
-    function loadSchedule() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (saved) {
-          if (typeof saved.enabled === "boolean") state.scheduleEnabled = saved.enabled;
-          if (typeof saved.onTime === "string" && saved.onTime) state.onTime = saved.onTime;
-          if (typeof saved.offTime === "string" && saved.offTime) state.offTime = saved.offTime;
-        }
-      } catch (e) {}
-      document.getElementById("onTimeInput").value = state.onTime;
-      document.getElementById("offTimeInput").value = state.offTime;
-    }
-
-    function saveSchedule() {
-      state.onTime = document.getElementById("onTimeInput").value || "08:00";
-      state.offTime = document.getElementById("offTimeInput").value || "23:00";
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          enabled: state.scheduleEnabled,
-          onTime: state.onTime,
-          offTime: state.offTime
-        }));
-      } catch (e) {}
-      if (state.connected && uartChar) {
-        sendCmd(`TMR:${state.onTime},${state.offTime},${state.scheduleEnabled ? 1 : 0}`);
-      }
-      render();
-    }
-
-    function toggleSchedule() {
-      state.scheduleEnabled = !state.scheduleEnabled;
-      saveSchedule();
-    }
-
-    function getPhoneTimeHHMM() {
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
-      return `${hh}:${mm}`;
-    }
-
-    async function syncPhoneClock() {
-      const hhmm = getPhoneTimeHHMM();
-      state.lastSyncedTime = hhmm;
-      if (uartChar) {
-        await sendCmd(`TIME:${hhmm}`);
-      }
-      render();
-    }
-
-    function checkScheduleTick() {
-      const nowStr = getPhoneTimeHHMM();
-      document.getElementById("phoneClockText").textContent = `Telefon Saati: ${nowStr}`;
-
-      if (!state.scheduleEnabled || !state.connected || !uartChar) return;
-      if (nowStr === lastTriggeredMinute) return;
-
-      if (nowStr === state.onTime) {
-        lastTriggeredMinute = nowStr;
-        if (!state.systemOn) {
-          state.systemOn = true;
-          sendCmd("SYS:ON");
-          if (state.pumpOn && state.waterOk) {
-            sendCmd("P:1");
-          }
-          render();
-        }
-      } else if (nowStr === state.offTime) {
-        lastTriggeredMinute = nowStr;
-        if (state.systemOn) {
-          state.systemOn = false;
-          sendCmd("P:0");
-          sendCmd("SYS:OFF");
-          render();
-        }
-      }
-    }
-
-    function getAirQualityInfo(pmValue) {
-      if (pmValue === null || Number.isNaN(pmValue)) {
-        return { label: "ÇOK İYİ", ratio: 0.0 };
-      }
-      if (pmValue <= 1) {
-        return { label: "ÇOK İYİ", ratio: 0.0 };
-      }
-      if (pmValue <= 5) {
-        return { label: "İYİ", ratio: 0.25 };
-      }
-      if (pmValue <= 11) {
-        return { label: "NORMAL", ratio: 0.5 };
-      }
-      if (pmValue <= 19) {
-        return { label: "KÖTÜ", ratio: 0.75 };
-      }
-      return { label: "ÇOK KÖTÜ", ratio: 1.0 };
-    }
-
-    function getGradientColor(ratio) {
-      const clamped = Math.max(0, Math.min(1, ratio));
-      const start = { r: 34, g: 197, b: 94 };
-      const mid   = { r: 234, g: 179, b: 8 };
-      const end   = { r: 239, g: 68, b: 68 };
-
-      let r, g, b;
-      if (clamped < 0.5) {
-        const t = clamped * 2;
-        r = Math.round(start.r + (mid.r - start.r) * t);
-        g = Math.round(start.g + (mid.g - start.g) * t);
-        b = Math.round(start.b + (mid.b - start.b) * t);
+    function setConnectedBadge(connected) {
+      const badge = document.getElementById("connBadge");
+      if (connected) {
+        badge.textContent = "BAĞLI";
+        badge.className = "badge ok";
       } else {
-        const t = (clamped - 0.5) * 2;
-        r = Math.round(mid.r + (end.r - mid.r) * t);
-        g = Math.round(mid.g + (end.g - mid.g) * t);
-        b = Math.round(mid.b + (end.b - mid.b) * t);
+        badge.textContent = "BAĞLI DEĞİL";
+        badge.className = "badge warn";
       }
-      return `rgb(${r}, ${g}, ${b})`;
     }
 
-    function parseBoolFlag(raw) {
-      const v = String(raw || "").trim().toUpperCase();
-      if (v === "0" || v === "OFF" || v === "KAPALI" || v === "FALSE" || v === "YOK") {
-        return false;
-      }
-      return v === "1" || v === "ON" || v === "ACIK" || v === "AÇIK" || v === "TRUE" || v === "OPEN" || v === "ACTIVE" || v === "VAR" || v === "OK";
-    }
-
-    async function toggleConnect() {
-      if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
-        bleDevice.gatt.disconnect();
-        return;
-      }
-
-      if (!navigator.bluetooth) {
-        alert("Tarayıcı Web Bluetooth desteklemiyor. Bluefy içinde açın.");
-        return;
-      }
-
+    async function connectBT() {
       try {
-        bleDevice = await navigator.bluetooth.requestDevice({
+        if (!navigator.bluetooth) {
+          appendLog("Bu tarayıcı Web Bluetooth desteklemiyor (Chrome / Bluefy kullanın).");
+          return;
+        }
+        btDevice = await navigator.bluetooth.requestDevice({
           acceptAllDevices: true,
-          optionalServices: [UART_SERVICE_UUID]
+          optionalServices: ["0000ffe0-0000-1000-8000-00805f9b34fb"]
         });
+        btDevice.addEventListener("gattserverdisconnected", () => {
+          setConnectedBadge(false);
+          appendLog("Bluetooth bağlantısı koptu.");
+        });
+        btServer = await btDevice.gatt.connect();
+        const service = await btServer.getPrimaryService("0000ffe0-0000-1000-8000-00805f9b34fb");
+        rxChar = await service.getCharacteristic("0000ffe1-0000-1000-8000-00805f9b34fb");
+        txChar = rxChar;
+        await rxChar.startNotifications();
+        rxChar.addEventListener("characteristicvaluechanged", onNotify);
 
-        bleDevice.addEventListener("gattserverdisconnected", onDisconnected);
-        const server = await bleDevice.gatt.connect();
-        const service = await server.getPrimaryService(UART_SERVICE_UUID);
-        uartChar = await service.getCharacteristic(UART_CHAR_UUID);
-
-        await uartChar.startNotifications();
-        uartChar.addEventListener("characteristicvaluechanged", onNotify);
-
-        state.connected = true;
-        render();
-        await syncPhoneClock();
-        await sendCmd(`TMR:${state.onTime},${state.offTime},${state.scheduleEnabled ? 1 : 0}`);
-        await sendCmd("STATUS");
+        setConnectedBadge(true);
+        appendLog("Bağlandı: " + (btDevice.name || "BT-05"));
+        syncPhoneClock();
+        sendCmd("STATUS");
       } catch (err) {
-        state.connected = false;
-        render();
+        appendLog("Bağlantı hatası: " + err.message);
       }
     }
 
-    function onDisconnected() {
-      state.connected = false;
-      uartChar = null;
-      render();
+    async function disconnectBT() {
+      if (btDevice && btDevice.gatt.connected) {
+        btDevice.gatt.disconnect();
+      }
+      setConnectedBadge(false);
     }
 
     function onNotify(event) {
-      const text = new TextDecoder().decode(event.target.value);
-      rxBuffer += text;
-      const lines = rxBuffer.split(/\r?\n/);
-      rxBuffer = lines.pop() || "";
-
-      for (const line of lines) {
+      const decoder = new TextDecoder("utf-8");
+      lineBuffer += decoder.decode(event.target.value, { stream: true });
+      const parts = lineBuffer.split(/\r?\n/);
+      lineBuffer = parts.pop() || "";
+      for (const line of parts) {
         const clean = line.trim();
-        if (!clean) continue;
-        parseTelemetry(clean);
-      }
-    }
-
-    function parseTelemetry(line) {
-      if (!line.includes(":") && !line.includes("=")) return;
-      const normalizedLine = line.replace(/=/g, ":");
-      const tokens = normalizedLine.split(/[;,|]/);
-      const data = {};
-
-      for (const rawToken of tokens) {
-        const token = rawToken.trim();
-        if (!token) continue;
-        const idx = token.indexOf(":");
-        if (idx > 0) {
-          const key = token.slice(0, idx).trim().toUpperCase();
-          const val = token.slice(idx + 1).trim();
-          data[key] = val;
+        if (clean) {
+          parseLine(clean);
         }
       }
-
-      if (Object.keys(data).length === 0) return;
-
-      if (data.SYS !== undefined || data.SYSTEM !== undefined || data.SIS !== undefined) {
-        state.systemOn = parseBoolFlag(data.SYS ?? data.SYSTEM ?? data.SIS);
-      }
-
-      if (data.MOD !== undefined || data.MODE !== undefined) {
-        const rawMod = String(data.MOD ?? data.MODE).trim().toUpperCase();
-        state.autoMode = rawMod === "AUTO" || rawMod === "A" || rawMod === "1";
-      }
-
-      const rawPm = data["PM2.5"] ?? data.PM25 ?? data.PM2_5 ?? data.PM;
-      if (rawPm !== undefined) {
-        const parsedPm = parseFloat(String(rawPm).replace(",", "."));
-        if (!Number.isNaN(parsedPm)) {
-          state.pm25 = parsedPm;
-        }
-      }
-
-      if (data.SET !== undefined || data.NEMSET !== undefined || data.HUMSET !== undefined) {
-        const rawSet = data.SET ?? data.NEMSET ?? data.HUMSET;
-        const num = parseInt(rawSet, 10);
-        if (!Number.isNaN(num)) {
-          state.nemSet = Math.max(45, Math.min(65, num));
-        }
-      }
-
-      const rawTemp = data.TEMP ?? data.ISI ?? data.T ?? data.SICAKLIK ?? data.EVISI;
-      if (rawTemp !== undefined) {
-        const parsedT = parseFloat(String(rawTemp).replace(",", "."));
-        if (!Number.isNaN(parsedT)) state.temp = parsedT;
-      }
-
-      const rawHum = data.HUM ?? data.NEM ?? data.H ?? data.EVNEM ?? data.ROOMHUM;
-      if (rawHum !== undefined) {
-        const parsedH = parseFloat(String(rawHum).replace(",", "."));
-        if (!Number.isNaN(parsedH)) state.roomHum = parsedH;
-      }
-
-      const rawWater = data.WATER ?? data.SU;
-      if (rawWater !== undefined) {
-        const wUpper = String(rawWater).trim().toUpperCase();
-        if (wUpper === "0" || wUpper === "YOK" || wUpper === "EMPTY" || wUpper === "LOW" || wUpper === "FALSE") {
-          state.waterOk = false;
-        } else {
-          state.waterOk = parseBoolFlag(wUpper);
-        }
-      }
-
-      if (data.NEM_ISTEK !== undefined) {
-        const istek = parseBoolFlag(data.NEM_ISTEK);
-        if (state.systemOn || istek) {
-          savePumpState(istek);
-        }
-      } else if (data.PUMP !== undefined || data.P !== undefined) {
-        const pumpActive = parseBoolFlag(data.PUMP ?? data.P);
-        if (pumpActive) {
-          savePumpState(true);
-        }
-      }
-
-      const rawFan = data.KADEME ?? data.FAN ?? data.F;
-      if (rawFan !== undefined) {
-        const fanNum = parseInt(rawFan, 10);
-        if (fanNum >= 1 && fanNum <= 5) {
-          state.fan = fanNum;
-        }
-      }
-
-      if (data.FILT !== undefined || data.FILTER !== undefined) {
-        const f = Math.max(0, Math.min(100, parseInt(data.FILT ?? data.FILTER, 10) || 0));
-        state.filterLife = f;
-        state.filterWarn = f === 0 || data.FILT_WARN === "1";
-      }
-
-      if (!state.autoMode) {
-        state.hysteresisPaused = false;
-      } else {
-        const lowThreshold = state.nemSet - 5;
-        if (state.roomHum !== null && !Number.isNaN(state.roomHum)) {
-          if (state.roomHum >= state.nemSet) {
-            state.hysteresisPaused = true;
-          } else if (state.roomHum <= lowThreshold) {
-            state.hysteresisPaused = false;
-          }
-        }
-      }
-
-      render();
     }
 
     async function sendCmd(cmd) {
-      if (!uartChar) return;
+      appendLog("Gönderildi -> " + cmd);
+      if (!txChar) return;
       try {
-        const payload = new TextEncoder().encode(cmd + "\n");
-        await uartChar.writeValue(payload);
+        const encoder = new TextEncoder();
+        await txChar.writeValue(encoder.encode(cmd + "\n"));
       } catch (err) {
-        // Bağlantı hatasında arayüz durumunu koru
+        appendLog("Gönderme hatası: " + err.message);
       }
+    }
+
+    function syncPhoneClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("clockInfo").textContent = `Son eşitleme: ${hh}:${mm}`;
+      sendCmd(`TIME:${hh}:${mm}`);
+    }
+
+    function parseLine(line) {
+      if (line.includes("PM2.5:") || line.includes("PM25:") || line.includes("PM10:")) {
+        const m25 = line.match(/PM2\.?5\s*:\s*(\d+)/i);
+        const m10 = line.match(/PM10\s*:\s*(\d+)/i);
+        if (m25) state.pm25 = parseInt(m25[1], 10);
+        if (m10) state.pm10 = parseInt(m10[1], 10);
+      }
+
+      const tokens = line.split(/[;|]/);
+      for (const raw of tokens) {
+        const t = raw.trim();
+        if (t.startsWith("SYS:")) state.sysOn = (t.split(":")[1] === "ON");
+        else if (t.startsWith("MOD:")) state.mode = t.split(":")[1];
+        else if (t.startsWith("SET:")) state.nemSet = parseFloat(t.split(":")[1]);
+        else if (t.startsWith("PUMP:")) state.pump = (t.split(":")[1] === "1");
+        else if (t.startsWith("NEM_ISTEK:")) state.nemIstek = (t.split(":")[1] === "1");
+        else if (t.startsWith("SU:")) state.suVar = (t.split(":")[1] === "1");
+        else if (t.startsWith("KADEME:")) state.kademe = parseInt(t.split(":")[1], 10);
+        else if (t.startsWith("FILT:")) state.filt = parseInt(t.split(":")[1], 10);
+      }
+
+      if (line.includes("Su:VAR") || line.includes("SU:1")) state.suVar = true;
+      if (line.includes("Su:YOK") || line.includes("SU:0")) state.suVar = false;
+      if (line.includes("Pompa:ACIK")) state.pump = true;
+      if (line.includes("Pompa:KAPALI")) state.pump = false;
+
+      renderUI();
+    }
+
+    function renderUI() {
+      const btnSys = document.getElementById("btnSys");
+      btnSys.textContent = state.sysOn ? "SİSTEM: AÇIK" : "SİSTEM: KAPALI";
+      btnSys.className = state.sysOn ? "green" : "red";
+
+      document.getElementById("pm25Val").textContent = (state.pm25 !== null) ? state.pm25 : "--";
+      document.getElementById("pm10Val").textContent = (state.pm10 !== null) ? state.pm10 : "--";
+
+      const airEl = document.getElementById("airStatus");
+      const kademeEl = document.getElementById("kademeSub");
+      const referansDeger = Math.max(state.pm25 ?? 0, state.pm10 ?? 0);
+
+      if (!state.sysOn) {
+        airEl.textContent = "KAPALI";
+        airEl.className = "value air-bad";
+      } else if (state.kademe >= 4 || referansDeger >= 10) {
+        airEl.textContent = "YÜKSEK";
+        airEl.className = "value air-bad";
+      } else {
+        airEl.textContent = "İYİ / DÜŞÜK";
+        airEl.className = "value air-good";
+      }
+      kademeEl.textContent = `Kademe: ${state.sysOn ? state.kademe : 0}`;
+
+      document.getElementById("btnAuto").className = (state.mode === "AUTO") ? "active-mode" : "";
+      document.getElementById("btnMan").className = (state.mode === "MAN") ? "active-mode" : "";
+
+      for (let i = 1; i <= 5; i++) {
+        const fBtn = document.getElementById("f" + i);
+        fBtn.className = (state.sysOn && state.kademe === i) ? "active-mode" : "";
+      }
+
+      document.getElementById("nemSetVal").textContent = `${Math.round(state.nemSet)}%`;
+      document.getElementById("pumpVal").textContent = `Pompa: ${state.pump ? "AÇIK" : "KAPALI"}`;
+
+      const suEl = document.getElementById("suVal");
+      if (state.suVar === null) {
+        suEl.textContent = "--";
+        suEl.className = "value";
+      } else if (state.suVar) {
+        suEl.textContent = "SU VAR";
+        suEl.className = "value air-good";
+      } else {
+        suEl.textContent = "SU YOK";
+        suEl.className = "value air-bad";
+      }
+
+      document.getElementById("filtVal").textContent = `Filtre: %${state.filt}`;
+      const pumpReqBtn = document.getElementById("btnPumpReq");
+      pumpReqBtn.textContent = state.nemIstek ? "NEM İSTEĞİ: AÇIK" : "NEM İSTEĞİ: KAPALI";
+      pumpReqBtn.className = state.nemIstek ? "green" : "";
     }
 
     function toggleSystem() {
-      state.systemOn = !state.systemOn;
-      if (!state.systemOn) {
-        sendCmd("P:0");
-        sendCmd("SYS:OFF");
-      } else {
-        if (state.pumpOn && state.waterOk) {
-          state.hysteresisPaused = false;
-        }
-        sendCmd("SYS:ON");
-        if (state.pumpOn && state.waterOk) {
-          sendCmd("P:1");
-        }
-      }
-      render();
+      state.sysOn = !state.sysOn;
+      renderUI();
+      sendCmd(state.sysOn ? "SYS:ON" : "SYS:OFF");
     }
 
-    function toggleMode() {
-      state.autoMode = !state.autoMode;
-      if (!state.autoMode) {
-        state.hysteresisPaused = false;
-      }
-      sendCmd(state.autoMode ? "AUTO" : "MAN");
-      render();
-    }
-
-    function togglePump() {
-      if (!state.waterOk) {
-        savePumpState(false);
-        sendCmd("P:0");
-        render();
-        return;
-      }
-
-      if (state.pumpOn) {
-        savePumpState(false);
-        state.hysteresisPaused = false;
-        sendCmd("P:0");
-      } else {
-        savePumpState(true);
-        state.hysteresisPaused = false;
-        if (state.systemOn) {
-          sendCmd("P:1");
-        }
-      }
-      render();
+    function setMode(m) {
+      state.mode = m;
+      renderUI();
+      sendCmd(m);
     }
 
     function setFan(k) {
-      state.fan = k;
-      state.autoMode = false;
-      state.hysteresisPaused = false;
-      sendCmd("MAN");
-      sendCmd(`F${k}`);
-      render();
+      state.mode = "MAN";
+      state.kademe = k;
+      renderUI();
+      sendCmd("F" + k);
     }
 
-    function onNemSliderChange(val) {
-      state.nemSet = Math.max(45, Math.min(65, parseInt(val, 10) || 55));
-      sendCmd(`SET:${state.nemSet}`);
-      render();
-    }
-
-    function resetFilter() {
-      if (state.filterLife >= 10) return;
-      state.filterLife = 100;
-      state.filterWarn = false;
-      sendCmd("FILTER:RESET");
-      render();
-    }
-
-    function render() {
-      const bleBadge = document.getElementById("bleBadge");
-      const connectBtn = document.getElementById("connectBtn");
-      if (state.connected) {
-        bleBadge.innerHTML = `<span class="dot"></span>BLE: ${bleDevice && bleDevice.name ? bleDevice.name : "BT-05"}`;
-        bleBadge.className = "badge ok";
-        connectBtn.textContent = "BAĞLANTIYI KES";
-        connectBtn.classList.add("connected");
-      } else {
-        bleBadge.innerHTML = `<span class="dot"></span>BLE: Bağlı Değil`;
-        bleBadge.className = "badge warn";
-        connectBtn.textContent = "BAĞLAN (BT-05)";
-        connectBtn.classList.remove("connected");
+    function applyNemSet() {
+      const val = parseFloat(document.getElementById("nemInput").value);
+      if (!isNaN(val) && val >= 20 && val <= 95) {
+        state.nemSet = val;
+        renderUI();
+        sendCmd("SET:" + val);
       }
-
-      const sysBadge = document.getElementById("sysBadge");
-      sysBadge.innerHTML = `<span class="dot"></span>Sistem: ${state.systemOn ? "AÇIK" : "KAPALI"}`;
-      sysBadge.className = state.systemOn ? "badge ok" : "badge warn";
-
-      const sysBtn = document.getElementById("sysToggleBtn");
-      sysBtn.textContent = state.systemOn ? "SİSTEM AÇIK" : "SİSTEM KAPALI";
-      sysBtn.className = state.systemOn ? "state-green" : "state-red";
-
-      const modeBtn = document.getElementById("modeToggleBtn");
-      modeBtn.textContent = state.autoMode ? "OTOMATİK" : "MANUEL";
-      modeBtn.className = state.autoMode ? "state-green" : "state-red";
-
-      const pumpBtn = document.getElementById("pumpToggleBtn");
-      const autoPaused = state.autoMode && state.hysteresisPaused;
-      const isPumpActuallyOn = state.systemOn && state.pumpOn && state.waterOk && !autoPaused;
-      pumpBtn.textContent = isPumpActuallyOn ? "NEM AÇIK" : "NEM KAPALI";
-      pumpBtn.className = isPumpActuallyOn ? "state-green" : "state-red";
-
-      const waterBox = document.getElementById("waterBox");
-      waterBox.textContent = state.waterOk ? "SU VAR" : "SU YOK";
-      waterBox.className = "water-box " + (state.waterOk ? "water-ok" : "water-empty");
-
-      document.getElementById("tempVal").textContent =
-        state.temp !== null && !Number.isNaN(state.temp)
-          ? `${state.temp.toFixed(1)} °C`
-          : "--.- °C";
-
-      document.getElementById("humVal").textContent =
-        state.roomHum !== null && !Number.isNaN(state.roomHum)
-          ? `%${Math.round(state.roomHum)}`
-          : "-- %";
-
-      const activePm = state.pm25 !== null && !Number.isNaN(state.pm25)
-        ? Math.round(state.pm25)
-        : null;
-
-      document.getElementById("pm25Val").textContent =
-        activePm !== null ? `${activePm}` : "--";
-
-      const aqInfo = getAirQualityInfo(activePm);
-      const aqColor = getGradientColor(aqInfo.ratio);
-      const aqEl = document.getElementById("aqVal");
-      aqEl.textContent = aqInfo.label;
-      aqEl.style.color = aqColor;
-      aqEl.style.textShadow = `0 0 14px ${aqColor}66`;
-
-      for (let i = 1; i <= 5; i++) {
-        const isActiveFan = state.systemOn && i === state.fan;
-        document.getElementById(`f${i}Btn`).classList.toggle("fan-active", isActiveFan);
-      }
-
-      const lowTarget = state.nemSet - 5;
-      document.getElementById("nemSlider").value = state.nemSet;
-      document.getElementById("nemSetVal").textContent = `%${state.nemSet}`;
-      document.getElementById("nemRuleText").textContent = state.autoMode
-        ? `Otomatik mod: Hedefe (%${state.nemSet}) ulaşınca pompa durur; %${lowTarget} altına inince tekrar çeker.`
-        : "Manuel mod: Nem, hedeften bağımsız olarak butondan açılıp kapanır.";
-
-      const timerBtn = document.getElementById("timerToggleBtn");
-      timerBtn.textContent = state.scheduleEnabled
-        ? `ZAMANLAYICI AÇIK (${state.onTime} - ${state.offTime})`
-        : "ZAMANLAYICI KAPALI";
-      timerBtn.className = state.scheduleEnabled ? "state-green" : "state-red";
-
-      document.getElementById("phoneClockText").textContent = `Telefon Saati: ${getPhoneTimeHHMM()}`;
-      document.getElementById("syncStatusText").textContent = state.lastSyncedTime
-        ? `Son eşitleme: ${state.lastSyncedTime}`
-        : "Bağlantıda saat eşlenir";
-
-      document.getElementById("filtVal").textContent = `%${state.filterLife}`;
-      const bar = document.getElementById("filtBar");
-      bar.style.width = `${state.filterLife}%`;
-      bar.classList.toggle("low", state.filterLife < 10 || state.filterWarn);
-      document.getElementById("filtWarn").style.display =
-        (state.filterLife === 0 || state.filterWarn) ? "block" : "none";
-
-      document.getElementById("filtResetBtn").disabled = state.filterLife >= 10;
     }
 
-    loadPumpState();
-    loadSchedule();
-    render();
-    checkScheduleTick();
-    setInterval(checkScheduleTick, 5000);
+    function togglePumpReq() {
+      state.nemIstek = !state.nemIstek;
+      renderUI();
+      sendCmd(state.nemIstek ? "P:1" : "P:0");
+    }
+
+    function toggleTimer() {
+      state.tmrAktif = !state.tmrAktif;
+      const btn = document.getElementById("btnTmr");
+      btn.textContent = state.tmrAktif ? "ZAMANLAYICI: AÇIK" : "ZAMANLAYICI: KAPALI";
+      btn.className = state.tmrAktif ? "green" : "";
+      saveTimer(false);
+    }
+
+    function saveTimer(showLog) {
+      const onVal = document.getElementById("tmrOn").value || "08:00";
+      const offVal = document.getElementById("tmrOff").value || "23:00";
+      const act = state.tmrAktif ? 1 : 0;
+      const cmd = `TMR:${onVal},${offVal},${act}`;
+      sendCmd(cmd);
+      if (showLog) appendLog("Zamanlayıcı kaydedildi.");
+    }
+
+    renderUI();
   </script>
 </body>
 </html>
