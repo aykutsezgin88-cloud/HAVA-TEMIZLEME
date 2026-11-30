@@ -691,9 +691,9 @@
 
     function getGradientColor(ratio) {
       const clamped = Math.max(0, Math.min(1, ratio));
-      const start = { r: 34, g: 197, b: 94 };   // #22c55e (Çok İyi)
-      const mid   = { r: 234, g: 179, b: 8 };   // #eab308 (Normal)
-      const end   = { r: 239, g: 68, b: 68 };   // #ef4444 (Çok Kötü)
+      const start = { r: 34, g: 197, b: 94 };
+      const mid   = { r: 234, g: 179, b: 8 };
+      const end   = { r: 239, g: 68, b: 68 };
 
       let r, g, b;
       if (clamped < 0.5) {
@@ -848,8 +848,9 @@
         }
       }
 
-      if (data.FAN !== undefined || data.F !== undefined) {
-        const fanNum = parseInt(data.FAN ?? data.F, 10);
+      const rawFan = data.KADEME ?? data.FAN ?? data.F;
+      if (rawFan !== undefined) {
+        const fanNum = parseInt(rawFan, 10);
         if (fanNum >= 1 && fanNum <= 5) {
           state.fan = fanNum;
         }
@@ -1020,7 +1021,8 @@
       aqEl.style.textShadow = `0 0 14px ${aqColor}66`;
 
       for (let i = 1; i <= 5; i++) {
-        document.getElementById(`f${i}Btn`).classList.toggle("fan-active", i === state.fan);
+        const isActiveFan = state.systemOn && i === state.fan;
+        document.getElementById(`f${i}Btn`).classList.toggle("fan-active", isActiveFan);
       }
 
       const lowTarget = state.nemSet - 5;
