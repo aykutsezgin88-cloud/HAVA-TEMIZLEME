@@ -173,6 +173,10 @@
       border-radius: 16px;
       padding: 14px 12px;
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 82px;
     }
 
     .stat-label {
@@ -187,6 +191,14 @@
       font-size: 25px;
       font-weight: 900;
       letter-spacing: -0.4px;
+    }
+
+    .aq-val {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: #22c55e;
+      transition: color 0.25s ease, text-shadow 0.25s ease;
     }
 
     .btn-row {
@@ -300,26 +312,6 @@
       border-color: rgba(248, 113, 113, 0.55);
       color: #f87171;
       box-shadow: 0 0 18px rgba(239, 68, 68, 0.22);
-    }
-
-    .status-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .aq-badge {
-      padding: 8px 15px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 0.5px;
-      color: #fff;
-      background: linear-gradient(90deg, #16a34a, #dc2626);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), 0 0 14px rgba(34, 197, 94, 0.25);
-      border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
     .nem-top {
@@ -477,11 +469,14 @@
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">Durum ve Hava Kalitesi</div>
-      <div class="status-row">
-        <div id="statusText" style="font-size: 14px; font-weight: 800;">Durum: Kapalı</div>
-        <span id="aqBadge" class="aq-badge">ÇOK İYİ</span>
+    <div class="card grid-2">
+      <div class="stat-box">
+        <div class="stat-label">PM2.5</div>
+        <div id="pm25Val" class="stat-val">--</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">HAVA KALİTESİ</div>
+        <div id="aqVal" class="aq-val">ÇOK İYİ</div>
       </div>
     </div>
 
@@ -572,22 +567,14 @@
       nemSet: 55,
       roomHum: null,
       temp: null,
+      pm25: null,
       filterLife: 100,
       filterWarn: false,
-      aqIndex: 0,
       scheduleEnabled: false,
       onTime: "08:00",
       offTime: "23:00",
       lastSyncedTime: null
     };
-
-    const AQ_LEVELS = [
-      { label: "ÇOK İYİ", ratio: 0.0 },
-      { label: "İYİ", ratio: 0.25 },
-      { label: "NORMAL", ratio: 0.5 },
-      { label: "KÖTÜ", ratio: 0.75 },
-      { label: "ÇOK KÖTÜ", ratio: 1.0 }
-    ];
 
     function savePumpState(val) {
       state.pumpOn = Boolean(val);
@@ -683,11 +670,30 @@
       }
     }
 
+    function getAirQualityInfo(pmValue) {
+      if (pmValue === null || Number.isNaN(pmValue)) {
+        return { label: "ÇOK İYİ", ratio: 0.0 };
+      }
+      if (pmValue <= 1) {
+        return { label: "ÇOK İYİ", ratio: 0.0 };
+      }
+      if (pmValue <= 5) {
+        return { label: "İYİ", ratio: 0.25 };
+      }
+      if (pmValue <= 11) {
+        return { label: "NORMAL", ratio: 0.5 };
+      }
+      if (pmValue <= 19) {
+        return { label: "KÖTÜ", ratio: 0.75 };
+      }
+      return { label: "ÇOK KÖTÜ", ratio: 1.0 };
+    }
+
     function getGradientColor(ratio) {
       const clamped = Math.max(0, Math.min(1, ratio));
-      const start = { r: 22, g: 163, b: 74 };
-      const mid   = { r: 234, g: 179, b: 8 };
-      const end   = { r: 220, g: 38, b: 38 };
+      const start = { r: 34, g: 197, b: 94 };   // #22c55e (Çok İyi)
+      const mid   = { r: 234, g: 179, b: 8 };   // #eab308 (Normal)
+      const end   = { r: 239, g: 68, b: 68 };   // #ef4444 (Çok Kötü)
 
       let r, g, b;
       if (clamped < 0.5) {
@@ -702,16 +708,6 @@
         b = Math.round(mid.b + (end.b - mid.b) * t);
       }
       return `rgb(${r}, ${g}, ${b})`;
-    }
-
-    function updateAqFromPm25(pmValue) {
-      const pm = parseFloat(pmValue);
-      if (Number.isNaN(pm)) return;
-      if (pm <= 12) state.aqIndex = 0;
-      else if (pm <= 25) state.aqIndex = 1;
-      else if (pm <= 50) state.aqIndex = 2;
-      else if (pm <= 100) state.aqIndex = 3;
-      else state.aqIndex = 4;
     }
 
     function parseBoolFlag(raw) {
@@ -802,12 +798,11 @@
         state.autoMode = rawMod === "AUTO" || rawMod === "A" || rawMod === "1";
       }
 
-      if (data.PM25 !== undefined) {
-        updateAqFromPm25(data.PM25);
-      } else if (data.AQ !== undefined) {
-        const aqNum = parseInt(data.AQ, 10);
-        if (!Number.isNaN(aqNum)) {
-          state.aqIndex = Math.max(0, Math.min(4, aqNum));
+      const rawPm = data.PM25 ?? data.PM2_5 ?? data.PM;
+      if (rawPm !== undefined) {
+        const parsedPm = parseFloat(String(rawPm).replace(",", "."));
+        if (!Number.isNaN(parsedPm)) {
+          state.pm25 = parsedPm;
         }
       }
 
@@ -1010,14 +1005,19 @@
           ? `%${Math.round(state.roomHum)}`
           : "-- %";
 
-      document.getElementById("statusText").textContent = state.systemOn
-        ? `Durum: ${state.autoMode ? "Otomatik" : "Manuel"} Çalışıyor`
-        : "Durum: Sistem Kapalı";
+      const activePm = state.systemOn && state.pm25 !== null && !Number.isNaN(state.pm25)
+        ? Math.round(state.pm25)
+        : (state.pm25 !== null && !Number.isNaN(state.pm25) ? Math.round(state.pm25) : null);
 
-      const aq = AQ_LEVELS[state.aqIndex] || AQ_LEVELS[0];
-      const aqBadge = document.getElementById("aqBadge");
-      aqBadge.textContent = aq.label;
-      aqBadge.style.background = getGradientColor(aq.ratio);
+      document.getElementById("pm25Val").textContent =
+        activePm !== null ? `${activePm}` : "--";
+
+      const aqInfo = getAirQualityInfo(activePm);
+      const aqColor = getGradientColor(aqInfo.ratio);
+      const aqEl = document.getElementById("aqVal");
+      aqEl.textContent = aqInfo.label;
+      aqEl.style.color = aqColor;
+      aqEl.style.textShadow = `0 0 14px ${aqColor}66`;
 
       for (let i = 1; i <= 5; i++) {
         document.getElementById(`f${i}Btn`).classList.toggle("fan-active", i === state.fan);
