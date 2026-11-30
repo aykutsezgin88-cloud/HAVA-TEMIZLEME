@@ -798,7 +798,7 @@
         state.autoMode = rawMod === "AUTO" || rawMod === "A" || rawMod === "1";
       }
 
-      const rawPm = data.PM25 ?? data.PM2_5 ?? data.PM;
+      const rawPm = data["PM2.5"] ?? data.PM25 ?? data.PM2_5 ?? data.PM;
       if (rawPm !== undefined) {
         const parsedPm = parseFloat(String(rawPm).replace(",", "."));
         if (!Number.isNaN(parsedPm)) {
@@ -1005,9 +1005,9 @@
           ? `%${Math.round(state.roomHum)}`
           : "-- %";
 
-      const activePm = state.systemOn && state.pm25 !== null && !Number.isNaN(state.pm25)
+      const activePm = state.pm25 !== null && !Number.isNaN(state.pm25)
         ? Math.round(state.pm25)
-        : (state.pm25 !== null && !Number.isNaN(state.pm25) ? Math.round(state.pm25) : null);
+        : null;
 
       document.getElementById("pm25Val").textContent =
         activePm !== null ? `${activePm}` : "--";
