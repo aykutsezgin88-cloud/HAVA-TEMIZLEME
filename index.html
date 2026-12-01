@@ -791,7 +791,9 @@
     function parseTelemetry(line) {
       if (!line.includes(":") && !line.includes("=")) return;
 
-      // Em-dash (—) veya cift tire ile ayrilmis satirlar icin dogrudan alan yakalama
+      const sysMatch = line.match(/(?:^|[—|;,]\s*)SYS\s*:\s*(ACIK|AÇIK|KAPALI|ON|OFF|1|0)/i);
+      const nemIstekMatch = line.match(/(?:^|[—|;,]\s*)NEM_ISTEK\s*:\s*(ACIK|AÇIK|KAPALI|ON|OFF|1|0|TRUE|FALSE)/i);
+      const pompaMatch = line.match(/(?:^|[—|;,]\s*)POMPA\s*:\s*(ACIK|AÇIK|KAPALI|ON|OFF|1|0)/i);
       const pm1Match = extractFloat(/PM1\.0\s*:\s*([0-9]+(?:[.,][0-9]+)?)/i, line);
       const pm25Match = extractFloat(/PM2\.5\s*:\s*([0-9]+(?:[.,][0-9]+)?)/i, line);
       const odaIsiMatch = extractFloat(/ODA\s*ISI\s*:\s*(-?[0-9]+(?:[.,][0-9]+)?)/i, line);
@@ -802,6 +804,19 @@
 
       let updated = false;
 
+      if (sysMatch && sysMatch[1]) {
+        state.systemOn = parseBoolFlag(sysMatch[1]);
+        updated = true;
+      }
+      if (nemIstekMatch && nemIstekMatch[1]) {
+        savePumpState(parseBoolFlag(nemIstekMatch[1]));
+        updated = true;
+      } else if (pompaMatch && pompaMatch[1]) {
+        if (parseBoolFlag(pompaMatch[1])) {
+          savePumpState(true);
+        }
+        updated = true;
+      }
       if (pm1Match !== null) {
         state.pm10 = pm1Match;
         updated = true;
@@ -852,7 +867,6 @@
         updated = true;
       }
 
-      // Klasik ANAHTAR:DEGER listeleri icin yedek ayristirici
       const normalizedLine = line.replace(/=/g, ":");
       const tokens = normalizedLine.split(/[;,|]/);
       const data = {};
@@ -937,14 +951,10 @@
         }
 
         if (data.NEM_ISTEK !== undefined) {
-          const istek = parseBoolFlag(data.NEM_ISTEK);
-          if (state.systemOn || istek) {
-            savePumpState(istek);
-          }
+          savePumpState(parseBoolFlag(data.NEM_ISTEK));
           updated = true;
         } else if (data.PUMP !== undefined || data.P !== undefined) {
-          const pumpActive = parseBoolFlag(data.PUMP ?? data.P);
-          if (pumpActive) {
+          if (parseBoolFlag(data.PUMP ?? data.P)) {
             savePumpState(true);
           }
           updated = true;
