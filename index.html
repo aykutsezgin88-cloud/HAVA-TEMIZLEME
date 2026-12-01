@@ -671,7 +671,6 @@
         lastTriggeredMinute = nowStr;
         if (state.systemOn) {
           state.systemOn = false;
-          sendCmd("P:0");
           sendCmd("SYS:OFF");
           render();
         }
@@ -791,7 +790,6 @@
     function parseTelemetry(line) {
       if (!line.includes(":") && !line.includes("=")) return;
 
-      // Em-dash karakterini standart ayiriciya cevirip satir icindeki alanlari net okuyoruz
       const cleanLine = line.replace(/\u2014|—/g, " | ");
 
       const sysMatch = cleanLine.match(/\bSYS\s*:\s*(ACIK|AÇIK|KAPALI|ON|OFF|1|0)\b/i);
@@ -903,16 +901,13 @@
     function toggleSystem() {
       state.systemOn = !state.systemOn;
       if (!state.systemOn) {
-        sendCmd("P:0");
         sendCmd("SYS:OFF");
       } else {
         if (state.pumpOn && state.waterOk) {
           state.hysteresisPaused = false;
         }
         sendCmd("SYS:ON");
-        if (state.pumpOn && state.waterOk) {
-          sendCmd("P:1");
-        }
+        sendCmd(state.pumpOn && state.waterOk ? "P:1" : "P:0");
       }
       render();
     }
