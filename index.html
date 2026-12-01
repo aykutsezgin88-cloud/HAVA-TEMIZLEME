@@ -681,16 +681,16 @@
       if (pmValue === null || Number.isNaN(pmValue)) {
         return { label: "ÇOK İYİ", ratio: 0.0 };
       }
-      if (pmValue <= 1) {
+      if (pmValue <= 0.3) {
         return { label: "ÇOK İYİ", ratio: 0.0 };
       }
-      if (pmValue <= 5) {
+      if (pmValue <= 1.0) {
         return { label: "İYİ", ratio: 0.25 };
       }
-      if (pmValue <= 11) {
+      if (pmValue <= 2.0) {
         return { label: "NORMAL", ratio: 0.5 };
       }
-      if (pmValue <= 19) {
+      if (pmValue <= 3.5) {
         return { label: "KÖTÜ", ratio: 0.75 };
       }
       return { label: "ÇOK KÖTÜ", ratio: 1.0 };
