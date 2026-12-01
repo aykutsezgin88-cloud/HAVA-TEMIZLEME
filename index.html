@@ -575,7 +575,7 @@
       roomHum: null,
       temp: null,
       pm25: null,
-      pm10: null, // PM1.0 degerini tutar
+      pm10: null,
       filterLife: 100,
       filterWarn: false,
       scheduleEnabled: false,
@@ -781,8 +781,78 @@
       }
     }
 
+    function extractFloat(regex, text) {
+      const m = text.match(regex);
+      if (!m || !m[1]) return null;
+      const val = parseFloat(m[1].replace(",", "."));
+      return Number.isNaN(val) ? null : val;
+    }
+
     function parseTelemetry(line) {
       if (!line.includes(":") && !line.includes("=")) return;
+
+      // Em-dash (—) veya cift tire ile ayrilmis satirlar icin dogrudan alan yakalama
+      const pm1Match = extractFloat(/PM1\.0\s*:\s*([0-9]+(?:[.,][0-9]+)?)/i, line);
+      const pm25Match = extractFloat(/PM2\.5\s*:\s*([0-9]+(?:[.,][0-9]+)?)/i, line);
+      const odaIsiMatch = extractFloat(/ODA\s*ISI\s*:\s*(-?[0-9]+(?:[.,][0-9]+)?)/i, line);
+      const nemYuzdeMatch = line.match(/(?:^|[—|;,]\s*)NEM\s*:\s*%?\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const nemSetMatch = extractFloat(/NEM\s*SET\s*:\s*%?\s*([0-9]+(?:[.,][0-9]+)?)/i, line);
+      const fanMatch = extractFloat(/\bFAN\s*:\s*([1-5])\b/i, line);
+      const filtreMatch = extractFloat(/FILTRE\s*DOLULUK(?:\s*%)?\s*:\s*([0-9]+)/i, line);
+
+      let updated = false;
+
+      if (pm1Match !== null) {
+        state.pm10 = pm1Match;
+        updated = true;
+      }
+      if (pm25Match !== null) {
+        state.pm25 = pm25Match;
+        updated = true;
+      }
+      if (odaIsiMatch !== null) {
+        state.temp = odaIsiMatch;
+        updated = true;
+      }
+      if (nemYuzdeMatch && nemYuzdeMatch[1]) {
+        const h = parseFloat(nemYuzdeMatch[1].replace(",", "."));
+        if (!Number.isNaN(h)) {
+          state.roomHum = h;
+          updated = true;
+        }
+      }
+      if (nemSetMatch !== null) {
+        state.nemSet = Math.max(45, Math.min(65, Math.round(nemSetMatch)));
+        updated = true;
+      }
+      if (fanMatch !== null) {
+        state.fan = Math.round(fanMatch);
+        updated = true;
+      }
+      if (filtreMatch !== null) {
+        const kalan = Math.max(0, Math.min(100, 100 - Math.round(filtreMatch)));
+        state.filterLife = kalan;
+        state.filterWarn = kalan <= 10;
+        updated = true;
+      }
+
+      if (/\bOTOMATIK\b/i.test(line)) {
+        state.autoMode = true;
+        updated = true;
+      } else if (/\bMANUEL\b/i.test(line)) {
+        state.autoMode = false;
+        updated = true;
+      }
+
+      if (/SU\s*DURUM\s*:\s*VAR/i.test(line)) {
+        state.waterOk = true;
+        updated = true;
+      } else if (/SU\s*DURUM\s*:\s*YOK/i.test(line)) {
+        state.waterOk = false;
+        updated = true;
+      }
+
+      // Klasik ANAHTAR:DEGER listeleri icin yedek ayristirici
       const normalizedLine = line.replace(/=/g, ":");
       const tokens = normalizedLine.split(/[;,|]/);
       const data = {};
@@ -798,88 +868,106 @@
         }
       }
 
-      if (Object.keys(data).length === 0) return;
+      if (Object.keys(data).length > 0) {
+        if (data.SYS !== undefined || data.SYSTEM !== undefined || data.SIS !== undefined) {
+          state.systemOn = parseBoolFlag(data.SYS ?? data.SYSTEM ?? data.SIS);
+          updated = true;
+        }
 
-      if (data.SYS !== undefined || data.SYSTEM !== undefined || data.SIS !== undefined) {
-        state.systemOn = parseBoolFlag(data.SYS ?? data.SYSTEM ?? data.SIS);
-      }
+        if (data.MOD !== undefined || data.MODE !== undefined) {
+          const rawMod = String(data.MOD ?? data.MODE).trim().toUpperCase();
+          state.autoMode = rawMod === "AUTO" || rawMod === "A" || rawMod === "1";
+          updated = true;
+        }
 
-      if (data.MOD !== undefined || data.MODE !== undefined) {
-        const rawMod = String(data.MOD ?? data.MODE).trim().toUpperCase();
-        state.autoMode = rawMod === "AUTO" || rawMod === "A" || rawMod === "1";
-      }
+        const rawPm = data["PM2.5"] ?? data.PM25 ?? data.PM2_5 ?? data.PM;
+        if (rawPm !== undefined) {
+          const parsedPm = parseFloat(String(rawPm).replace(",", "."));
+          if (!Number.isNaN(parsedPm)) {
+            state.pm25 = parsedPm;
+            updated = true;
+          }
+        }
 
-      const rawPm = data["PM2.5"] ?? data.PM25 ?? data.PM2_5 ?? data.PM;
-      if (rawPm !== undefined) {
-        const parsedPm = parseFloat(String(rawPm).replace(",", "."));
-        if (!Number.isNaN(parsedPm)) {
-          state.pm25 = parsedPm;
+        const rawPm1 = data["PM1.0"] ?? data.PM1 ?? data.PM1_0 ?? data.PM10 ?? data.PM_10;
+        if (rawPm1 !== undefined) {
+          const parsedPm1 = parseFloat(String(rawPm1).replace(",", "."));
+          if (!Number.isNaN(parsedPm1)) {
+            state.pm10 = parsedPm1;
+            updated = true;
+          }
+        }
+
+        if (data.SET !== undefined || data.NEMSET !== undefined || data.HUMSET !== undefined) {
+          const rawSet = data.SET ?? data.NEMSET ?? data.HUMSET;
+          const num = parseInt(rawSet, 10);
+          if (!Number.isNaN(num)) {
+            state.nemSet = Math.max(45, Math.min(65, num));
+            updated = true;
+          }
+        }
+
+        const rawTemp = data.TEMP ?? data.ISI ?? data.T ?? data.SICAKLIK ?? data.EVISI;
+        if (rawTemp !== undefined) {
+          const parsedT = parseFloat(String(rawTemp).replace(",", "."));
+          if (!Number.isNaN(parsedT)) {
+            state.temp = parsedT;
+            updated = true;
+          }
+        }
+
+        const rawHum = data.HUM ?? data.NEM ?? data.H ?? data.EVNEM ?? data.ROOMHUM;
+        if (rawHum !== undefined) {
+          const parsedH = parseFloat(String(rawHum).replace(",", "."));
+          if (!Number.isNaN(parsedH)) {
+            state.roomHum = parsedH;
+            updated = true;
+          }
+        }
+
+        const rawWater = data.WATER ?? data.SU;
+        if (rawWater !== undefined) {
+          const wUpper = String(rawWater).trim().toUpperCase();
+          if (wUpper === "0" || wUpper === "YOK" || wUpper === "EMPTY" || wUpper === "LOW" || wUpper === "FALSE") {
+            state.waterOk = false;
+          } else {
+            state.waterOk = parseBoolFlag(wUpper);
+          }
+          updated = true;
+        }
+
+        if (data.NEM_ISTEK !== undefined) {
+          const istek = parseBoolFlag(data.NEM_ISTEK);
+          if (state.systemOn || istek) {
+            savePumpState(istek);
+          }
+          updated = true;
+        } else if (data.PUMP !== undefined || data.P !== undefined) {
+          const pumpActive = parseBoolFlag(data.PUMP ?? data.P);
+          if (pumpActive) {
+            savePumpState(true);
+          }
+          updated = true;
+        }
+
+        const rawFan = data.KADEME ?? data.FAN ?? data.F;
+        if (rawFan !== undefined) {
+          const fanNum = parseInt(rawFan, 10);
+          if (fanNum >= 1 && fanNum <= 5) {
+            state.fan = fanNum;
+            updated = true;
+          }
+        }
+
+        if (data.FILT !== undefined || data.FILTER !== undefined) {
+          const f = Math.max(0, Math.min(100, parseInt(data.FILT ?? data.FILTER, 10) || 0));
+          state.filterLife = f;
+          state.filterWarn = f <= 10 || data.FILT_WARN === "1";
+          updated = true;
         }
       }
 
-      const rawPm1 = data["PM1.0"] ?? data.PM1 ?? data.PM1_0 ?? data.PM10 ?? data.PM_10;
-      if (rawPm1 !== undefined) {
-        const parsedPm1 = parseFloat(String(rawPm1).replace(",", "."));
-        if (!Number.isNaN(parsedPm1)) {
-          state.pm10 = parsedPm1;
-        }
-      }
-
-      if (data.SET !== undefined || data.NEMSET !== undefined || data.HUMSET !== undefined) {
-        const rawSet = data.SET ?? data.NEMSET ?? data.HUMSET;
-        const num = parseInt(rawSet, 10);
-        if (!Number.isNaN(num)) {
-          state.nemSet = Math.max(45, Math.min(65, num));
-        }
-      }
-
-      const rawTemp = data.TEMP ?? data.ISI ?? data.T ?? data.SICAKLIK ?? data.EVISI;
-      if (rawTemp !== undefined) {
-        const parsedT = parseFloat(String(rawTemp).replace(",", "."));
-        if (!Number.isNaN(parsedT)) state.temp = parsedT;
-      }
-
-      const rawHum = data.HUM ?? data.NEM ?? data.H ?? data.EVNEM ?? data.ROOMHUM;
-      if (rawHum !== undefined) {
-        const parsedH = parseFloat(String(rawHum).replace(",", "."));
-        if (!Number.isNaN(parsedH)) state.roomHum = parsedH;
-      }
-
-      const rawWater = data.WATER ?? data.SU;
-      if (rawWater !== undefined) {
-        const wUpper = String(rawWater).trim().toUpperCase();
-        if (wUpper === "0" || wUpper === "YOK" || wUpper === "EMPTY" || wUpper === "LOW" || wUpper === "FALSE") {
-          state.waterOk = false;
-        } else {
-          state.waterOk = parseBoolFlag(wUpper);
-        }
-      }
-
-      if (data.NEM_ISTEK !== undefined) {
-        const istek = parseBoolFlag(data.NEM_ISTEK);
-        if (state.systemOn || istek) {
-          savePumpState(istek);
-        }
-      } else if (data.PUMP !== undefined || data.P !== undefined) {
-        const pumpActive = parseBoolFlag(data.PUMP ?? data.P);
-        if (pumpActive) {
-          savePumpState(true);
-        }
-      }
-
-      const rawFan = data.KADEME ?? data.FAN ?? data.F;
-      if (rawFan !== undefined) {
-        const fanNum = parseInt(rawFan, 10);
-        if (fanNum >= 1 && fanNum <= 5) {
-          state.fan = fanNum;
-        }
-      }
-
-      if (data.FILT !== undefined || data.FILTER !== undefined) {
-        const f = Math.max(0, Math.min(100, parseInt(data.FILT ?? data.FILTER, 10) || 0));
-        state.filterLife = f;
-        state.filterWarn = f === 0 || data.FILT_WARN === "1";
-      }
+      if (!updated) return;
 
       if (!state.autoMode) {
         state.hysteresisPaused = false;
@@ -1026,21 +1114,21 @@
           : "-- %";
 
       const activePm25 = state.pm25 !== null && !Number.isNaN(state.pm25)
-        ? Math.round(state.pm25)
+        ? state.pm25.toFixed(1)
         : null;
 
       const activePm10 = state.pm10 !== null && !Number.isNaN(state.pm10)
-        ? Math.round(state.pm10)
+        ? state.pm10.toFixed(1)
         : null;
 
       document.getElementById("pm25Val").textContent =
-        activePm25 !== null ? `${activePm25}` : "--";
+        activePm25 !== null ? activePm25 : "--";
 
       document.getElementById("pm10Val").textContent =
-        activePm10 !== null ? `${activePm10}` : "--";
+        activePm10 !== null ? activePm10 : "--";
 
-      const aqRefPm = (activePm25 !== null || activePm10 !== null)
-        ? Math.max(activePm25 ?? 0, activePm10 ?? 0)
+      const aqRefPm = (state.pm25 !== null || state.pm10 !== null)
+        ? Math.max(state.pm25 ?? 0, state.pm10 ?? 0)
         : null;
 
       const aqInfo = getAirQualityInfo(aqRefPm);
@@ -1060,29 +1148,26 @@
       document.getElementById("nemSetVal").textContent = `%${state.nemSet}`;
       document.getElementById("nemRuleText").textContent = state.autoMode
         ? `Otomatik mod: Hedefe (%${state.nemSet}) ulaşınca pompa durur; %${lowTarget} altına inince tekrar çeker.`
-        : "Manuel mod: Nem, hedeften bağımsız olarak butondan açılıp kapanır.";
+        : "Manuel mod: Nem pompası kendi ayarında çalışır.";
 
       const timerBtn = document.getElementById("timerToggleBtn");
-      timerBtn.textContent = state.scheduleEnabled
-        ? `ZAMANLAYICI AÇIK (${state.onTime} - ${state.offTime})`
-        : "ZAMANLAYICI KAPALI";
+      timerBtn.textContent = state.scheduleEnabled ? "ZAMANLAYICI AÇIK" : "ZAMANLAYICI KAPALI";
       timerBtn.className = state.scheduleEnabled ? "state-green" : "state-red";
 
-      document.getElementById("phoneClockText").textContent = `Telefon Saati: ${getPhoneTimeHHMM()}`;
       document.getElementById("syncStatusText").textContent = state.lastSyncedTime
-        ? `Son eşitleme: ${state.lastSyncedTime}`
+        ? `Son saat eşleme: ${state.lastSyncedTime}`
         : "Bağlantıda saat eşlenir";
 
-      document.getElementById("filtVal").textContent = `%${state.filterLife}`;
-      const bar = document.getElementById("filtBar");
-      bar.style.width = `${state.filterLife}%`;
-      bar.classList.toggle("low", state.filterLife < 10 || state.filterWarn);
+      const filtVal = document.getElementById("filtVal");
+      const filtBar = document.getElementById("filtBar");
+      const filtWarn = document.getElementById("filtWarn");
+      const filtResetBtn = document.getElementById("filtResetBtn");
 
-      const warnEl = document.getElementById("filtWarn");
-      warnEl.style.display = (state.filterLife < 10 || state.filterWarn) ? "block" : "none";
-
-      const resetBtn = document.getElementById("filtResetBtn");
-      resetBtn.disabled = state.filterLife >= 10;
+      filtVal.textContent = `%${state.filterLife}`;
+      filtBar.style.width = `${state.filterLife}%`;
+      filtBar.classList.toggle("low", state.filterLife <= 10);
+      filtWarn.style.display = state.filterWarn ? "block" : "none";
+      filtResetBtn.disabled = state.filterLife >= 10;
     }
 
     loadPumpState();
