@@ -791,16 +791,19 @@
     function parseTelemetry(line) {
       if (!line.includes(":") && !line.includes("=")) return;
 
-      const sysMatch = line.match(/(?:^|[—|;,]\s*)SYS\s*:\s*(ACIK|AÇIK|KAPALI|ON|OFF|1|0)/i);
-      const nemIstekMatch = line.match(/(?:^|[—|;,]\s*)NEM_ISTEK\s*:\s*(ACIK|AÇIK|KAPALI|ON|OFF|1|0|TRUE|FALSE)/i);
-      const pompaMatch = line.match(/(?:^|[—|;,]\s*)POMPA\s*:\s*(ACIK|AÇIK|KAPALI|ON|OFF|1|0)/i);
-      const pm1Match = extractFloat(/PM1\.0\s*:\s*([0-9]+(?:[.,][0-9]+)?)/i, line);
-      const pm25Match = extractFloat(/PM2\.5\s*:\s*([0-9]+(?:[.,][0-9]+)?)/i, line);
-      const odaIsiMatch = extractFloat(/ODA\s*ISI\s*:\s*(-?[0-9]+(?:[.,][0-9]+)?)/i, line);
-      const nemYuzdeMatch = line.match(/(?:^|[—|;,]\s*)NEM\s*:\s*%?\s*([0-9]+(?:[.,][0-9]+)?)/i);
-      const nemSetMatch = extractFloat(/NEM\s*SET\s*:\s*%?\s*([0-9]+(?:[.,][0-9]+)?)/i, line);
-      const fanMatch = extractFloat(/\bFAN\s*:\s*([1-5])\b/i, line);
-      const filtreMatch = extractFloat(/FILTRE\s*DOLULUK(?:\s*%)?\s*:\s*([0-9]+)/i, line);
+      // Em-dash karakterini standart ayiriciya cevirip satir icindeki alanlari net okuyoruz
+      const cleanLine = line.replace(/\u2014|—/g, " | ");
+
+      const sysMatch = cleanLine.match(/\bSYS\s*:\s*(ACIK|AÇIK|KAPALI|ON|OFF|1|0)\b/i);
+      const nemIstekMatch = cleanLine.match(/\bNEM_ISTEK\s*:\s*(ACIK|AÇIK|KAPALI|ON|OFF|1|0|TRUE|FALSE)\b/i);
+      const pompaMatch = cleanLine.match(/\bPOMPA\s*:\s*(ACIK|AÇIK|KAPALI|ON|OFF|1|0)\b/i);
+      const pm1Match = extractFloat(/\bPM1\.0\s*:\s*([0-9]+(?:[.,][0-9]+)?)/i, cleanLine);
+      const pm25Match = extractFloat(/\bPM2\.5\s*:\s*([0-9]+(?:[.,][0-9]+)?)/i, cleanLine);
+      const odaIsiMatch = extractFloat(/\bODA\s*ISI\s*:\s*(-?[0-9]+(?:[.,][0-9]+)?)/i, cleanLine);
+      const nemYuzdeMatch = cleanLine.match(/\bNEM\s*:\s*%?\s*([0-9]+(?:[.,][0-9]+)?)/i);
+      const nemSetMatch = extractFloat(/\bNEM\s*SET\s*:\s*%?\s*([0-9]+(?:[.,][0-9]+)?)/i, cleanLine);
+      const fanMatch = extractFloat(/\bFAN\s*:\s*([1-5])\b/i, cleanLine);
+      const filtreMatch = extractFloat(/\bFILTRE\s*DOLULUK(?:\s*%)?\s*:\s*([0-9]+)/i, cleanLine);
 
       let updated = false;
 
@@ -808,6 +811,7 @@
         state.systemOn = parseBoolFlag(sysMatch[1]);
         updated = true;
       }
+
       if (nemIstekMatch && nemIstekMatch[1]) {
         savePumpState(parseBoolFlag(nemIstekMatch[1]));
         updated = true;
@@ -817,6 +821,7 @@
         }
         updated = true;
       }
+
       if (pm1Match !== null) {
         state.pm10 = pm1Match;
         updated = true;
@@ -851,130 +856,20 @@
         updated = true;
       }
 
-      if (/\bOTOMATIK\b/i.test(line)) {
+      if (/\bOTOMATIK\b/i.test(cleanLine)) {
         state.autoMode = true;
         updated = true;
-      } else if (/\bMANUEL\b/i.test(line)) {
+      } else if (/\bMANUEL\b/i.test(cleanLine)) {
         state.autoMode = false;
         updated = true;
       }
 
-      if (/SU\s*DURUM\s*:\s*VAR/i.test(line)) {
+      if (/\bSU\s*DURUM\s*:\s*VAR\b/i.test(cleanLine)) {
         state.waterOk = true;
         updated = true;
-      } else if (/SU\s*DURUM\s*:\s*YOK/i.test(line)) {
+      } else if (/\bSU\s*DURUM\s*:\s*YOK\b/i.test(cleanLine)) {
         state.waterOk = false;
         updated = true;
-      }
-
-      const normalizedLine = line.replace(/=/g, ":");
-      const tokens = normalizedLine.split(/[;,|]/);
-      const data = {};
-
-      for (const rawToken of tokens) {
-        const token = rawToken.trim();
-        if (!token) continue;
-        const idx = token.indexOf(":");
-        if (idx > 0) {
-          const key = token.slice(0, idx).trim().toUpperCase();
-          const val = token.slice(idx + 1).trim();
-          data[key] = val;
-        }
-      }
-
-      if (Object.keys(data).length > 0) {
-        if (data.SYS !== undefined || data.SYSTEM !== undefined || data.SIS !== undefined) {
-          state.systemOn = parseBoolFlag(data.SYS ?? data.SYSTEM ?? data.SIS);
-          updated = true;
-        }
-
-        if (data.MOD !== undefined || data.MODE !== undefined) {
-          const rawMod = String(data.MOD ?? data.MODE).trim().toUpperCase();
-          state.autoMode = rawMod === "AUTO" || rawMod === "A" || rawMod === "1";
-          updated = true;
-        }
-
-        const rawPm = data["PM2.5"] ?? data.PM25 ?? data.PM2_5 ?? data.PM;
-        if (rawPm !== undefined) {
-          const parsedPm = parseFloat(String(rawPm).replace(",", "."));
-          if (!Number.isNaN(parsedPm)) {
-            state.pm25 = parsedPm;
-            updated = true;
-          }
-        }
-
-        const rawPm1 = data["PM1.0"] ?? data.PM1 ?? data.PM1_0 ?? data.PM10 ?? data.PM_10;
-        if (rawPm1 !== undefined) {
-          const parsedPm1 = parseFloat(String(rawPm1).replace(",", "."));
-          if (!Number.isNaN(parsedPm1)) {
-            state.pm10 = parsedPm1;
-            updated = true;
-          }
-        }
-
-        if (data.SET !== undefined || data.NEMSET !== undefined || data.HUMSET !== undefined) {
-          const rawSet = data.SET ?? data.NEMSET ?? data.HUMSET;
-          const num = parseInt(rawSet, 10);
-          if (!Number.isNaN(num)) {
-            state.nemSet = Math.max(45, Math.min(65, num));
-            updated = true;
-          }
-        }
-
-        const rawTemp = data.TEMP ?? data.ISI ?? data.T ?? data.SICAKLIK ?? data.EVISI;
-        if (rawTemp !== undefined) {
-          const parsedT = parseFloat(String(rawTemp).replace(",", "."));
-          if (!Number.isNaN(parsedT)) {
-            state.temp = parsedT;
-            updated = true;
-          }
-        }
-
-        const rawHum = data.HUM ?? data.NEM ?? data.H ?? data.EVNEM ?? data.ROOMHUM;
-        if (rawHum !== undefined) {
-          const parsedH = parseFloat(String(rawHum).replace(",", "."));
-          if (!Number.isNaN(parsedH)) {
-            state.roomHum = parsedH;
-            updated = true;
-          }
-        }
-
-        const rawWater = data.WATER ?? data.SU;
-        if (rawWater !== undefined) {
-          const wUpper = String(rawWater).trim().toUpperCase();
-          if (wUpper === "0" || wUpper === "YOK" || wUpper === "EMPTY" || wUpper === "LOW" || wUpper === "FALSE") {
-            state.waterOk = false;
-          } else {
-            state.waterOk = parseBoolFlag(wUpper);
-          }
-          updated = true;
-        }
-
-        if (data.NEM_ISTEK !== undefined) {
-          savePumpState(parseBoolFlag(data.NEM_ISTEK));
-          updated = true;
-        } else if (data.PUMP !== undefined || data.P !== undefined) {
-          if (parseBoolFlag(data.PUMP ?? data.P)) {
-            savePumpState(true);
-          }
-          updated = true;
-        }
-
-        const rawFan = data.KADEME ?? data.FAN ?? data.F;
-        if (rawFan !== undefined) {
-          const fanNum = parseInt(rawFan, 10);
-          if (fanNum >= 1 && fanNum <= 5) {
-            state.fan = fanNum;
-            updated = true;
-          }
-        }
-
-        if (data.FILT !== undefined || data.FILTER !== undefined) {
-          const f = Math.max(0, Math.min(100, parseInt(data.FILT ?? data.FILTER, 10) || 0));
-          state.filterLife = f;
-          state.filterWarn = f <= 10 || data.FILT_WARN === "1";
-          updated = true;
-        }
       }
 
       if (!updated) return;
